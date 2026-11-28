@@ -4,8 +4,9 @@
 // Phone/tablet: one column, without the two logos (as in the Framer phone layout).
 import { Image } from 'astro:assets';
 import PolaroidPhoto from '../PolaroidPhoto.astro';
-import { getAbout, paragraphs } from '../../lib/content';
+import { getAbout, getSite, paragraphs } from '../../lib/content';
 import iconSolidworks from '../../assets/home/icon-solidworks.png';
+import iconLinkedin from '../../assets/about/icon-linkedin.png';
 import logoSfu from '../../assets/home/logo-sfu.png';
 
 interface Props {
@@ -19,6 +20,9 @@ interface Props {
 const { showTitle = true, darkSkillsText = true } = Astro.props;
 // Text and photos come from Keystatic: About
 const about = await getAbout();
+// The LinkedIn link under the photos comes from Site settings → Socials
+const site = await getSite();
+const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' && s.url !== '#');
 ---
 
 <section class="about" id="about" aria-labelledby={showTitle ? 'about-title' : undefined} aria-label={showTitle ? undefined : 'About me'}>
@@ -36,6 +40,17 @@ const about = await getAbout();
     </div>
 
     <div class="about-photos" data-reveal>
+      {/* Hidden under the photos, as in Framer: you find it by dragging them away */}
+      {linkedin && (
+        <a class="about-linkedin" href={linkedin.url} target="_blank" rel="noopener noreferrer">
+          <Image src={iconLinkedin} alt="" width={62} densities={[1, 2]} />
+          <span class="about-linkedin-text">
+            <span class="about-linkedin-label">Find me on Linkedin</span>
+            <span class="about-linkedin-name">{site.name}</span>
+          </span>
+        </a>
+      )}
+
       {/* Bottom to top, as in Framer: Lake, British Columbia, Good to meet you */}
       {about.thirdPhoto && <PolaroidPhoto class="photo-third" image={about.thirdPhoto} alt={about.thirdPhotoAlt} caption={about.thirdPhotoCaption} rotate={2} draggable />}
       {about.backPhoto && <PolaroidPhoto class="photo-back" image={about.backPhoto} alt={about.backPhotoAlt} caption={about.backPhotoCaption} rotate={-3} draggable />}
@@ -110,6 +125,49 @@ const about = await getAbout();
   .about-photos :global(.polaroid) {
     position: absolute;
     inset: 0;
+  }
+
+  /* LinkedIn card under the photos (Framer: centred, 150px from the top) */
+  .about-linkedin {
+    position: absolute;
+    top: 150px;
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .about-linkedin :global(img) {
+    width: 62px;
+    height: 64px;
+  }
+
+  .about-linkedin-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .about-linkedin-label {
+    color: rgb(61 61 61);
+  }
+
+  .about-linkedin-name {
+    color: var(--color-white);
+  }
+
+  .about-linkedin:hover .about-linkedin-name {
+    text-decoration: underline;
   }
 
   /* Starting positions (from Framer), plus however far the visitor has
