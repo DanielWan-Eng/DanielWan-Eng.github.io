@@ -67,12 +67,13 @@ const projects = (await getProjects())
     z-index: 1;
     max-width: var(--width-page-max);
     margin: 0 auto;
-    padding: 100px var(--space-5) var(--space-12);
+    /* No bottom padding: the FAQ contact card runs straight into the footer, as in Framer */
+    padding: var(--space-12) var(--space-5) 0;
   }
 
   @media (min-width: 810px) {
     .home-content {
-      padding: var(--space-12) var(--space-8);
+      padding: var(--space-12) var(--space-8) 0;
     }
   }
 </style>

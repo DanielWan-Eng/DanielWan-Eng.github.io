@@ -28,6 +28,17 @@ export async function getProjects() {
   });
 }
 
+/**
+ * Turn *words between asterisks* into italics, for plain-text fields like the
+ * Home intro. Everything else is escaped, so it's safe to use with set:html.
+ */
+export const withItalics = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+
 /** Split multi-paragraph text (blank line between paragraphs) into paragraphs. */
 export const paragraphs = (text: string) =>
   text

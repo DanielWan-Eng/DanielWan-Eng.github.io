@@ -29,7 +29,8 @@ const facts = [
   { label: 'Place', value: project.place },
   { label: 'Role', value: project.role },
   { label: 'Skills Used', value: project.skills.join(', ') },
-  { label: 'Year', value: String(project.date.getFullYear()) },
+  // UTC, because dates are stored as midnight UTC (local time could show the previous year)
+  { label: 'Year', value: String(project.date.getUTCFullYear()) },
 ].filter((f) => f.value);
 ---
 
@@ -66,8 +67,8 @@ const facts = [
             <Image
               src={item.image}
               alt={item.alt}
-              widths={[480, 800, 1200]}
-              sizes="(min-width: 1200px) 640px, 92vw"
+              widths={[480, 800, 1200, 1600]}
+              sizes="(min-width: 1200px) 60vw, 92vw"
               loading={i === 0 ? 'eager' : 'lazy'}
             />
           </figure>
@@ -253,16 +254,15 @@ const facts = [
     }
 
     .detail-info {
-      flex: 1;
-      max-width: 550px;
-      padding-right: var(--space-8);
+      flex: 0 1 505px; /* measured on the live Framer site */
       position: sticky;
       top: 90px;
     }
 
+    /* Framer: the image column takes all remaining space (805px at 1440px wide) */
     .detail-gallery {
       flex: 1;
-      max-width: 640px;
+      max-width: 1000px;
     }
 
     /* Each frame pins near the top, so the next one slides over it */

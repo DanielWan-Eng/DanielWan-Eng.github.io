@@ -1,30 +1,38 @@
 ---
-// Home "FAQ Section": a pile of slightly tilted sticky notes. Each note opens
-// to show its answer (plain HTML <details>, so it works without JavaScript).
-// The last note is the "still having questions?" contact card.
+// Home "FAQ Section", matching Framer's "FAQ Accordion": a pile of tall paper
+// sheets. Each sheet is taller than the space it takes up, so the next sheet
+// covers its lower part and only the question (plus a sliver of the answer)
+// peeks out. Clicking a question opens that sheet to show the full answer.
+// The last sheet is the "still having questions?" contact card.
 // Questions come from Keystatic: Home page → FAQ sticky notes.
 import { getHome, getSite } from '../../lib/content';
 
 const [home, site] = await Promise.all([getHome(), getSite()]);
 const faqs = home.faq;
 
-// Small alternating tilts, like the Framer layout
-const tilts = [1, -1.2, 0.8, -0.6];
+// Framer: alternating 1° tilts and sideways offsets (offsets are in the CSS
+// below), so the pile looks hand-stacked
+const tilt = (i: number) => (i % 2 === 0 ? -1 : 1);
 ---
 
 <section class="faq" id="faq" aria-labelledby="faq-title">
   <h2 id="faq-title">Got Any Questions?</h2>
 
   <div class="faq-stack" data-reveal>
-    {faqs.map((item, i) => (
-      <details class="faq-note" style={`--tilt: ${tilts[i % tilts.length]}deg`}>
-        <summary>
-          <h3 class="faq-question">{item.question}</h3>
-          <span class="faq-icon" aria-hidden="true">+</span>
-        </summary>
-        <p class="faq-answer">{item.answer}</p>
-      </details>
-    ))}
+    {faqs.map((item, i) => {
+      return (
+        <div class="faq-note" style={`--tilt: ${tilt(i)}deg`}>
+          <div class="faq-sheet">
+            <h3 class="faq-question">
+              <button type="button" aria-expanded="false" aria-controls={`faq-answer-${i}`}>
+                {item.question}
+              </button>
+            </h3>
+            <p class="faq-answer" id={`faq-answer-${i}`} aria-hidden="true">{item.answer}</p>
+          </div>
+        </div>
+      );
+    })}
 
     <div class="faq-cta">
       {home.faqContactText && <p>{home.faqContactText}</p>}
@@ -32,6 +40,20 @@ const tilts = [1, -1.2, 0.8, -0.6];
     </div>
   </div>
 </section>
+
+<script>
+  // Open/close a sheet when its question is clicked (one script for all sheets).
+  document.querySelectorAll<HTMLButtonElement>('.faq-question button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const note = button.closest('.faq-note');
+      const answer = document.getElementById(button.getAttribute('aria-controls') ?? '');
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      note?.classList.toggle('is-open', open);
+      answer?.setAttribute('aria-hidden', String(!open));
+    });
+  });
+</script>
 
 <style>
   .faq {
@@ -49,82 +71,124 @@ const tilts = [1, -1.2, 0.8, -0.6];
     flex-direction: column;
   }
 
-  /* ---------- One sticky note ---------- */
+  /* Phone (measured on the live Framer site): the pile starts lower and
+     reaches almost to the screen edges, with smaller sideways offsets */
+  @media (max-width: 809px) {
+    .faq-stack {
+      width: calc(100% + 32px);
+      margin-inline: -16px;
+    }
+
+    .faq-note:nth-child(4n + 1) { padding: 0 10px; }
+    .faq-note:nth-child(4n + 2) { padding: 0 20px 0 0; }
+    .faq-note:nth-child(4n + 3) { padding: 0 0 0 20px; }
+    .faq-note:nth-child(4n + 4) { padding: 0 20px 0 0; }
+  }
+
+  /* ---------- One paper sheet ---------- */
   .faq-note {
     position: relative;
-    margin-bottom: -14px; /* notes overlap like a pile of paper */
-    padding: var(--space-6) var(--space-6) 30px var(--space-8);
+    transform: rotate(var(--tilt));
+  }
+
+  /* Sideways offsets (Framer tablet/desktop values; phone values are above) */
+  @media (min-width: 810px) {
+    .faq-note:nth-child(4n + 1) { padding: 0 20px; }
+    .faq-note:nth-child(4n + 2) { padding: 0 40px 0 0; }
+    .faq-note:nth-child(4n + 3) { padding: 0 0 0 40px; }
+    .faq-note:nth-child(4n + 4) { padding: 0 40px 0 0; }
+  }
+
+  /* Each sheet sits right under the previous one's question (85–88px apart in Framer) */
+  .faq-note + .faq-note {
+    margin-top: 0;
+  }
+
+  /* Framer starts the pile well below the title (measured at every width) */
+  .faq-stack {
+    margin-top: 185px;
+  }
+
+  .faq-sheet {
+    position: relative;
+    padding: 24px 24px 16px 40px;
+  }
+
+  /* The paper itself: much taller than the sheet's own space, so it runs
+     underneath the next sheet (which is painted on top of it). */
+  .faq-sheet::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: calc(100% + 180px);
     background: linear-gradient(180deg, var(--color-card) 0%, rgb(74 127 138) 100%);
-    border: 1px solid rgb(255 255 255 / 0.27);
-    border-radius: 38px 38px 6px 6px;
+    border-radius: 14px 6px 0 0;
     box-shadow: inset 0 10px 2px 0 rgb(255 255 255 / 0.19), 0 24px 40px 0 rgb(46 46 46 / 0.14);
     backdrop-filter: blur(4px);
-    transform: rotate(var(--tilt));
-    transition: transform 0.4s var(--ease-standard);
-  }
-
-  .faq-note:hover,
-  .faq-note[open] {
-    transform: rotate(0deg);
-    z-index: 2;
-  }
-
-  .faq-note summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .faq-note summary::-webkit-details-marker {
-    display: none;
+    pointer-events: none;
   }
 
   .faq-question {
-    font-size: 22px;
+    position: relative;
+    font-size: var(--h3-size); /* 32px at every size, like Framer */
+    letter-spacing: -0.02em;
   }
 
-  .faq-icon {
-    flex: 0 0 44px;
-    height: 44px;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-note);
-    font-size: var(--h3-size);
-    color: var(--text-on-paper);
-    transition: transform 0.3s var(--ease-standard);
+  .faq-question button {
+    all: unset;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    /* Framer keeps a 44px slot (+10px gap) on the right for an icon it never shows */
+    padding-right: 54px;
+    cursor: pointer;
   }
 
-  /* "+" turns into "×" when open */
-  .faq-note[open] .faq-icon {
-    transform: rotate(45deg);
+  .faq-question button:focus-visible {
+    outline: 2px solid var(--color-black);
+    outline-offset: 4px;
   }
 
+  /* Closed: the answer hangs below the sheet, where the next sheet mostly
+     covers it (a sliver peeks out, as in Framer). Open: it joins the sheet. */
   .faq-answer {
-    margin: var(--space-6) 0 var(--space-4);
+    position: absolute;
+    top: 100%;
+    left: 40px;
+    right: 24px;
+    margin: 0;
     font-family: var(--font-note-small);
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 15px;
+    line-height: 1.3;
     letter-spacing: 0;
     color: var(--text-on-paper);
+  }
+
+  .faq-note.is-open .faq-answer {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    padding: var(--space-4) 0 var(--space-2);
   }
 
   /* ---------- Contact card at the bottom of the pile ---------- */
   .faq-cta {
     position: relative;
-    z-index: 1;
-    margin-top: var(--space-3);
+    margin-top: -8px;
     padding: 70px var(--space-5);
     background: var(--gradient-card);
-    border: var(--border-hairline);
-    border-radius: 29px;
-    box-shadow: var(--shadow-small);
+    border-radius: 29px 29px 0 0;
+    /* Hairline drawn as an inset shadow so it doesn't take space (like Framer's
+       borders), which keeps the text on one line at 32px */
+    box-shadow: inset 0 0 0 1px var(--color-white-19), var(--shadow-small);
     text-align: center;
     font-family: var(--font-note);
-    font-size: 22px;
+    font-size: var(--h3-size);
     line-height: 1.4;
+    letter-spacing: -0.02em; /* Framer "Hand Written Medium" */
     color: var(--text-on-paper);
   }
 
@@ -142,24 +206,12 @@ const tilts = [1, -1.2, 0.8, -0.6];
       padding-top: 200px;
     }
 
-    .faq-question,
-    .faq-cta {
-      font-size: var(--h3-size);
-    }
-
     .faq-answer {
       font-size: var(--note-small-size);
     }
 
     .faq-cta {
       padding: 100px var(--space-5) 100px var(--space-8);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .faq-note,
-    .faq-icon {
-      transition: none;
     }
   }
 </style>

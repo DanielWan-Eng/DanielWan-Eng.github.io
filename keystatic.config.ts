@@ -110,7 +110,7 @@ export default config({
       format: 'yaml',
       schema: {
         heroTitle: fields.text({ label: 'Big title', validation: { isRequired: true } }),
-        heroIntro: fields.text({ label: 'Intro under your name', multiline: true }),
+        heroIntro: fields.text({ label: 'Intro under your name', description: 'Put *asterisks* around words to make them italic', multiline: true }),
         faq: fields.array(
           fields.object({
             question: fields.text({ label: 'Question' }),

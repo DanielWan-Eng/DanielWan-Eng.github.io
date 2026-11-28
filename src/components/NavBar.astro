@@ -37,12 +37,36 @@ const site = await getSite();
   </nav>
 </header>
 
+<script>
+  // Switch to the dark navbar the first time the page scrolls down.
+  const navbar = document.querySelector('.navbar');
+  const onScroll = () => {
+    if (window.scrollY > 0) {
+      navbar?.classList.add('is-scrolled');
+      window.removeEventListener('scroll', onScroll);
+    }
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll(); // e.g. after a reload halfway down the page
+</script>
+
 <style>
   .navbar {
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 10;
     border-bottom: 1px solid var(--color-white-20);
+    transition: background-color 0.4s var(--ease-standard);
+  }
+
+  /* Framer "Variant 2": once you scroll down, the bar turns solid dark and
+     the logo turns light grey. It stays that way (like Framer). */
+  .navbar.is-scrolled {
+    background: var(--surface-page);
+  }
+
+  .navbar.is-scrolled .brand-logo {
+    filter: invert(1);
   }
 
   .navbar-inner {
@@ -72,6 +96,7 @@ const site = await getSite();
     height: 38px;
     object-fit: cover;
     opacity: 0.54;
+    transition: filter 0.4s var(--ease-standard);
   }
 
   .brand-name {
