@@ -4,8 +4,7 @@
 // Phone/tablet: one column, without the two logos (as in the Framer phone layout).
 import { Image } from 'astro:assets';
 import PolaroidPhoto from '../PolaroidPhoto.astro';
-import photoDaniel from '../../assets/home/photo-daniel.jpg';
-import photoLake from '../../assets/home/photo-lake.jpg';
+import { getAbout, paragraphs } from '../../lib/content';
 import iconSolidworks from '../../assets/home/icon-solidworks.png';
 import logoSfu from '../../assets/home/logo-sfu.png';
 
@@ -18,6 +17,8 @@ interface Props {
 }
 
 const { showTitle = true, darkSkillsText = true } = Astro.props;
+// Text and photos come from Keystatic: About
+const about = await getAbout();
 ---
 
 <section class="about" id="about" aria-labelledby={showTitle ? 'about-title' : undefined} aria-label={showTitle ? undefined : 'About me'}>
@@ -27,12 +28,7 @@ const { showTitle = true, darkSkillsText = true } = Astro.props;
     <div class="about-col about-col--left">
       <div class="about-text" data-reveal>
         <h3 class="about-label">Life / Hobbies</h3>
-        <p>
-          Beyond work, I have a love for retro tech, digital art, and exploring new creative ideas.
-          Whether it’s sketching concepts, gaming on classic consoles, or finding inspiration in
-          old-school design, I’m always looking for fresh ways to mix nostalgia with innovation.
-        </p>
-        <p>I believe creativity isn’t just about visuals - it’s about solving problems in unique ways.</p>
+        {paragraphs(about.hobbies).map((p) => <p>{p}</p>)}
       </div>
       <div class="about-graphic">
         <Image src={iconSolidworks} alt="SolidWorks" width={122} densities={[1, 2]} />
@@ -40,8 +36,8 @@ const { showTitle = true, darkSkillsText = true } = Astro.props;
     </div>
 
     <div class="about-photos" data-reveal>
-      <PolaroidPhoto class="photo-back" image={photoLake} alt="A lake in British Columbia" rotate={-4} />
-      <PolaroidPhoto class="photo-front" image={photoDaniel} alt="Daniel smiling in sunglasses by the water" caption="Good to meet you" rotate={2} />
+      {about.backPhoto && <PolaroidPhoto class="photo-back" image={about.backPhoto} alt={about.backPhotoAlt} rotate={-4} />}
+      <PolaroidPhoto class="photo-front" image={about.photo} alt={about.photoAlt} caption={about.photoCaption} rotate={2} />
     </div>
 
     <div class="about-col about-col--right">
@@ -50,15 +46,7 @@ const { showTitle = true, darkSkillsText = true } = Astro.props;
       </div>
       <div class:list={['about-text', { 'about-text--dark': darkSkillsText }]} data-reveal>
         <h3 class="about-label">Skills / Tools</h3>
-        <p>
-          I focus on UI/UX design, web development, and SEO, ensuring that every website I build is
-          both visually engaging and highly functional. I work with Figma for design, Framer for smooth
-          interactions, and Webflow for no-code solutions.
-        </p>
-        <p>
-          My approach is all about usability and performance—creating modern, responsive designs that
-          leave a lasting impact.
-        </p>
+        {paragraphs(about.skillsText).map((p) => <p>{p}</p>)}
       </div>
     </div>
   </div>

@@ -5,7 +5,10 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { projects } from '../../data/projects';
+import { getProjects } from '../../lib/content';
+
+// One card per file in src/content/projects/ (edit them at /keystatic)
+const projects = await getProjects();
 // Framer uses a Vancouver stock photo here; we reuse the Home sky instead (licensing).
 import background from '../../assets/home/home-background.png';
 ---
@@ -32,7 +35,7 @@ import background from '../../assets/home/home-background.png';
       <ul class="projects-list fade-in">
         {projects.map((p) => (
           <li>
-            <ProjectCard title={p.shortTitle} href={`/projects/${p.slug}`} image={p.cover.image} alt={p.cover.alt} tint={p.tint} />
+            <ProjectCard title={p.data.shortTitle} href={`/projects/${p.id}`} image={p.data.coverImage} alt={p.data.coverAlt} tint={p.data.tint} />
           </li>
         ))}
       </ul>

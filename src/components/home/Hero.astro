@@ -1,16 +1,18 @@
 ---
 // Home "Hero Section": big title on the left, name + intro on the right
 // with a thin grey line underneath. Fades in on load.
+// Text comes from Keystatic: Home page (title, intro) and Site settings (name).
+import { getHome, getSite } from '../../lib/content';
+
+const [home, site] = await Promise.all([getHome(), getSite()]);
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="hero-title fade-in">Mechatronics Student</h1>
+  <h1 id="hero-title" class="hero-title fade-in">{home.heroTitle}</h1>
 
   <div class="hero-intro">
-    <h2 class="hero-name fade-in">Daniel Wan</h2>
-    <p class="hero-text fade-in">
-      Currently studying at Simon Fraser University, specializing in <em>mechanical design, rapid prototyping,</em> and <em>systems integration.</em>
-    </p>
+    <h2 class="hero-name fade-in">{site.name}</h2>
+    {home.heroIntro && <p class="hero-text fade-in">{home.heroIntro}</p>}
     <span class="hero-line fade-in" aria-hidden="true"></span>
   </div>
 </section>

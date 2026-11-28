@@ -3,8 +3,10 @@
 // Fixed to the top of the page, transparent, with a thin bottom border.
 // Phone (< 810px): name + links only. The logo and Contact button are hidden, as in Framer.
 import { Image } from 'astro:assets';
-import { site } from '../data/site';
+import { getSite } from '../lib/content';
 import logo from '../assets/logo-dw.png';
+
+const site = await getSite();
 ---
 
 <header class="navbar">

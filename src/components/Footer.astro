@@ -1,7 +1,9 @@
 ---
 // Framer component: "Footer": links, the Pager device, and the copyright line.
 import Pager from './Pager.astro';
-import { site } from '../data/site';
+import { getSite } from '../lib/content';
+
+const site = await getSite();
 
 interface Props {
   /** Hide the pager (the Contact page already shows a big one) */

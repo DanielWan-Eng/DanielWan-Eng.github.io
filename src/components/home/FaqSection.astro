@@ -2,27 +2,11 @@
 // Home "FAQ Section": a pile of slightly tilted sticky notes. Each note opens
 // to show its answer (plain HTML <details>, so it works without JavaScript).
 // The last note is the "still having questions?" contact card.
-import { site } from '../../data/site';
+// Questions come from Keystatic: Home page → FAQ sticky notes.
+import { getHome, getSite } from '../../lib/content';
 
-// Placeholder questions copied from Framer (they came with the template).
-const faqs = [
-  {
-    q: 'What services do you offer?',
-    a: 'I specialize in UI design, web development, and SEO optimization. My goal is to help you create a visually stunning website that performs well and reaches your target audience.',
-  },
-  {
-    q: 'What is your typical project turnaround time?',
-    a: 'It depends on the project’s scope. Generally, a standard web design and development project takes 2-4 weeks. More complex projects may take longer, and I’ll always provide an estimated timeline upfront.',
-  },
-  {
-    q: 'Do you offer ongoing support after the project is completed?',
-    a: 'Yes, I offer ongoing support and maintenance options to keep your website running smoothly. We can discuss the best approach based on your needs.',
-  },
-  {
-    q: 'How do you handle revisions during a project?',
-    a: 'I provide a set number of revisions for each project to ensure you’re happy with the final result. We’ll agree on the number of revisions during the planning phase, and I’ll work with you to incorporate your feedback.',
-  },
-];
+const [home, site] = await Promise.all([getHome(), getSite()]);
+const faqs = home.faq;
 
 // Small alternating tilts, like the Framer layout
 const tilts = [1, -1.2, 0.8, -0.6];
@@ -35,15 +19,15 @@ const tilts = [1, -1.2, 0.8, -0.6];
     {faqs.map((item, i) => (
       <details class="faq-note" style={`--tilt: ${tilts[i % tilts.length]}deg`}>
         <summary>
-          <h3 class="faq-question">{item.q}</h3>
+          <h3 class="faq-question">{item.question}</h3>
           <span class="faq-icon" aria-hidden="true">+</span>
         </summary>
-        <p class="faq-answer">{item.a}</p>
+        <p class="faq-answer">{item.answer}</p>
       </details>
     ))}
 
     <div class="faq-cta">
-      <p>Still having questions? Please contact me via email:</p>
+      {home.faqContactText && <p>{home.faqContactText}</p>}
       <a href={`mailto:${site.email}`}>{site.email}</a>
     </div>
   </div>

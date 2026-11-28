@@ -5,8 +5,11 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutSection from '../components/home/AboutSection.astro';
 import SkillTags from '../components/SkillTags.astro';
-import { resume } from '../data/resume';
+import { getAbout } from '../lib/content';
 import background from '../assets/home/home-background.png';
+
+// Text comes from Keystatic: About
+const about = await getAbout();
 ---
 
 <BaseLayout title="About" description="About Daniel Wan: mechatronics student at Simon Fraser University who likes building robots, prototypes and things that move.">
@@ -17,12 +20,12 @@ import background from '../assets/home/home-background.png';
       <header class="about-intro fade-in">
         <h1>About Me</h1>
         <div class="about-intro-text">
-          <p class="about-headline">Mechatronics student who likes turning ideas into things that move.</p>
+          {about.headline && <p class="about-headline">{about.headline}</p>}
           <p>
-            I’m Daniel, studying at Simon Fraser University with a focus on <em>mechanical design,
-            rapid prototyping</em> and <em>systems integration</em>. Based in British Columbia.
+            {about.intro}
+            {about.location && ` Based in ${about.location}.`}
           </p>
-          <SkillTags skills={resume.skills} />
+          {about.skills.length > 0 && <SkillTags skills={about.skills} />}
         </div>
       </header>
 

@@ -1,0 +1,19 @@
+name: Daniel Wan
+siteTitle: Daniel Wan, Mechatronics Student
+description: >-
+  Portfolio of Daniel Wan, a mechatronics student at Simon Fraser University
+  focused on mechanical design, rapid prototyping and systems integration.
+email: dwa140@sfu.ca
+nav:
+  - label: Projects
+    href: /projects
+  - label: Experiences
+    href: /experiences
+  - label: About
+    href: /about
+socials:
+  - label: Insta
+    url: '#'
+  - label: LinkedIn
+    url: '#'
+ogImage: null

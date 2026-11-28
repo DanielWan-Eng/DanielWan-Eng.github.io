@@ -1,0 +1,33 @@
+intro: Where I’ve worked, studied and what I build with.
+experience:
+  - company: Company name
+    role: Role title
+    start: '2025'
+    end: Present
+    location: City, BC
+    bullets:
+      - 'Placeholder: what you built, designed or improved.'
+      - 'Placeholder: a result with a number, if you have one.'
+  - company: Another company or design team
+    role: Role title
+    start: '2024'
+    end: '2025'
+    location: City, BC
+    bullets:
+      - 'Placeholder: responsibilities and outcomes.'
+education:
+  - school: Simon Fraser University
+    program: 'Mechatronic Systems Engineering (placeholder: check program name)'
+    start: Start year
+    end: Expected year
+    notes: Focus on mechanical design, rapid prototyping and systems integration.
+skills:
+  - SolidWorks
+  - FEA
+  - 3D printing
+  - Rapid prototyping
+  - C++
+  - Python
+  - Kinematics
+  - Stepper motor control
+certifications: []

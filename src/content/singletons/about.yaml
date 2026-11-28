@@ -1,0 +1,27 @@
+headline: Mechatronics student who likes turning ideas into things that move.
+intro: >-
+  I’m Daniel, studying at Simon Fraser University with a focus on mechanical
+  design, rapid prototyping and systems integration.
+location: British Columbia
+hobbies: |-
+  Beyond work, I have a love for retro tech, digital art, and exploring new creative ideas. Whether it’s sketching concepts, gaming on classic consoles, or finding inspiration in old-school design, I’m always looking for fresh ways to mix nostalgia with innovation.
+
+  I believe creativity isn’t just about visuals - it’s about solving problems in unique ways.
+skillsText: |-
+  I focus on UI/UX design, web development, and SEO, ensuring that every website I build is both visually engaging and highly functional. I work with Figma for design, Framer for smooth interactions, and Webflow for no-code solutions.
+
+  My approach is all about usability and performance—creating modern, responsive designs that leave a lasting impact.
+skills:
+  - SolidWorks
+  - FEA
+  - 3D printing
+  - Rapid prototyping
+  - C++
+  - Python
+  - Kinematics
+  - Stepper motor control
+photo: /src/assets/about/photo-daniel.jpg
+photoAlt: Daniel smiling in sunglasses by the water
+photoCaption: Good to meet you
+backPhoto: /src/assets/about/photo-lake.jpg
+backPhotoAlt: A lake in British Columbia

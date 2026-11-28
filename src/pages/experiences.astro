@@ -5,7 +5,10 @@
 import { existsSync } from 'node:fs';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SkillTags from '../components/SkillTags.astro';
-import { resume } from '../data/resume';
+import { getResume } from '../lib/content';
+
+// Content comes from Keystatic: Resume / Experiences
+const resume = await getResume();
 
 // Only show the download button once public/resume.pdf exists
 const hasPdf = existsSync('public/resume.pdf');
@@ -16,7 +19,7 @@ const hasPdf = existsSync('public/resume.pdf');
     <div class="resume-layout">
       <header class="resume-intro fade-in">
         <h1>Experiences</h1>
-        <p>Where I’ve worked, studied and what I build with.</p>
+        {resume.intro && <p>{resume.intro}</p>}
         {hasPdf && (
           <a class="paper-button" href="/resume.pdf" download>Download resume (PDF)</a>
         )}

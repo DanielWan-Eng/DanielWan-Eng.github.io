@@ -4,7 +4,10 @@
 // centre, with a short note and the plain links underneath.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Pager from '../components/Pager.astro';
-import { site } from '../data/site';
+import { getSite } from '../lib/content';
+
+// Email and social links come from Keystatic: Site settings
+const site = await getSite();
 ---
 
 <BaseLayout title="Contact" description="Get in touch with Daniel Wan by email or on LinkedIn." footerPager={false}>
@@ -30,7 +33,9 @@ import { site } from '../data/site';
         {site.socials.map((s) => (
           <div>
             <dt>{s.label === 'Insta' ? 'Instagram' : s.label}</dt>
-            <dd><a href={s.href} target="_blank" rel="noopener noreferrer">{s.href === '#' ? 'Link coming soon' : s.href.replace(/^https?:\/\//, '')}</a></dd>
+            <dd>{s.url && s.url !== '#'
+              ? <a href={s.url} target="_blank" rel="noopener noreferrer">{s.url.replace(/^https?:\/\/(www\.)?/, '')}</a>
+              : <span>Link coming soon</span>}</dd>
           </div>
         ))}
       </dl>

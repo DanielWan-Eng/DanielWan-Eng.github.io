@@ -5,34 +5,42 @@
 // as you scroll, ending with a "Like what you see?" card.
 import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { projects, type Project } from '../../data/projects';
-import { site } from '../../data/site';
+import { getProjects, getSite } from '../../lib/content';
 import paperclip from '../../assets/paperclip.svg';
 
-// Astro builds one static page per project listed here.
-export const getStaticPaths = (() =>
-  projects.map((project) => ({ params: { slug: project.slug }, props: { project } }))) satisfies GetStaticPaths;
+// Astro builds one static page per file in src/content/projects/.
+export const getStaticPaths = (async () =>
+  (await getProjects()).map((entry) => ({ params: { slug: entry.id }, props: { entry } }))) satisfies GetStaticPaths;
 
 interface Props {
-  project: Project;
+  entry: CollectionEntry<'projects'>;
 }
 
-const { project } = Astro.props;
+const { entry } = Astro.props;
+const project = entry.data;
+const site = await getSite();
+// The optional write-up (the .mdoc body), rendered by Markdoc
+const { Content } = await render(entry);
+const hasBody = Boolean(entry.body?.trim());
+
 const facts = [
   { label: 'Place', value: project.place },
-  { label: 'Skills Used', value: project.skills },
-  { label: 'Year', value: project.year },
+  { label: 'Role', value: project.role },
+  { label: 'Skills Used', value: project.skills.join(', ') },
+  { label: 'Year', value: String(project.date.getFullYear()) },
 ].filter((f) => f.value);
 ---
 
-<BaseLayout title={project.shortTitle} description={project.description}>
+<BaseLayout title={project.shortTitle} description={project.summary}>
   <div class="detail-page grain-bg">
     <div class="detail-layout">
       <header class="detail-info fade-in">
         <div class="detail-text">
           <h1 class="detail-title">{project.title}</h1>
-          <p>{project.description}</p>
+          <p>{project.summary}</p>
+          {hasBody && <div class="detail-body"><Content /></div>}
         </div>
 
         {project.link && (
@@ -42,7 +50,7 @@ const facts = [
         {facts.length > 0 && (
           <dl class="detail-facts">
             {facts.map((f) => (
-              <div class:list={['fact', { 'fact--wide': f.label === 'Skills Used' }]}>
+              <div class:list={['fact', { 'fact--wide': f.label === 'Skills Used' || f.label === 'Role' }]}>
                 <dt>{f.label}</dt>
                 <dd>{f.value}</dd>
               </div>
@@ -112,6 +120,25 @@ const facts = [
     letter-spacing: var(--h2-letter-spacing);
   }
 
+  /* The write-up: Markdoc renders plain HTML (paragraphs, lists, links, images) */
+  .detail-body :global(p),
+  .detail-body :global(ul),
+  .detail-body :global(ol) {
+    margin: 0 0 var(--body-paragraph-spacing);
+  }
+
+  .detail-body :global(strong) {
+    color: var(--text-primary);
+  }
+
+  .detail-body :global(a) {
+    text-decoration: underline;
+  }
+
+  .detail-body :global(img) {
+    margin: var(--space-4) 0;
+  }
+
   .detail-link {
     align-self: flex-start;
     padding: 12px 24px;
@@ -127,7 +154,8 @@ const facts = [
 
   .detail-facts {
     display: flex;
-    gap: var(--space-8);
+    flex-wrap: wrap;
+    gap: var(--space-6) var(--space-8);
     margin: 0;
   }
 
@@ -207,7 +235,7 @@ const facts = [
 
   @media (min-width: 810px) {
     .detail-facts {
-      gap: var(--space-10);
+      gap: var(--space-6) var(--space-10);
     }
     .cta-inner {
       font-size: var(--h3-size);
