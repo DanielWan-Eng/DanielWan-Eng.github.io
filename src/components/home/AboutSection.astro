@@ -36,7 +36,9 @@ const about = await getAbout();
     </div>
 
     <div class="about-photos" data-reveal>
-      {about.backPhoto && <PolaroidPhoto class="photo-back" image={about.backPhoto} alt={about.backPhotoAlt} rotate={-3} draggable />}
+      {/* Bottom to top, as in Framer: Lake, British Columbia, Good to meet you */}
+      {about.thirdPhoto && <PolaroidPhoto class="photo-third" image={about.thirdPhoto} alt={about.thirdPhotoAlt} caption={about.thirdPhotoCaption} rotate={2} draggable />}
+      {about.backPhoto && <PolaroidPhoto class="photo-back" image={about.backPhoto} alt={about.backPhotoAlt} caption={about.backPhotoCaption} rotate={-3} draggable />}
       <PolaroidPhoto class="photo-front" image={about.photo} alt={about.photoAlt} caption={about.photoCaption} rotate={3} draggable />
     </div>
 
@@ -112,8 +114,12 @@ const about = await getAbout();
 
   /* Starting positions (from Framer), plus however far the visitor has
      dragged the photo (--drag-x/--drag-y, set by scripts/drag-photos.ts) */
+  .about-photos :global(.photo-third) {
+    translate: calc(-12px + var(--drag-x, 0px)) calc(51px + var(--drag-y, 0px));
+  }
+
   .about-photos :global(.photo-back) {
-    translate: calc(-12px + var(--drag-x, 0px)) var(--drag-y, 0px);
+    translate: var(--drag-x, 0px) var(--drag-y, 0px);
   }
 
   .about-photos :global(.photo-front) {

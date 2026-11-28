@@ -23,5 +23,9 @@ skills:
 photo: /src/assets/about/photo-daniel.jpg
 photoAlt: Daniel smiling in sunglasses by the water
 photoCaption: Good to meet you
-backPhoto: /src/assets/about/photo-lake.jpg
-backPhotoAlt: A lake in British Columbia
+backPhoto: /src/assets/about/photo-mountain.jpg
+backPhotoAlt: Daniel in a straw hat and sunglasses on a mountain ridge in British Columbia
+backPhotoCaption: British Columbia
+thirdPhoto: /src/assets/about/photo-sunset-lake.jpg
+thirdPhotoAlt: Sunset over a calm lake with ducks on the water
+thirdPhotoCaption: Lake

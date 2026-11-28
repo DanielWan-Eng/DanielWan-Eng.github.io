@@ -75,6 +75,10 @@ const about = singleton('about', ({ image }) =>
     photoCaption: z.string().default(''),
     backPhoto: image().nullish(),
     backPhotoAlt: z.string().default(''),
+    backPhotoCaption: z.string().default(''),
+    thirdPhoto: image().nullish(),
+    thirdPhotoAlt: z.string().default(''),
+    thirdPhotoCaption: z.string().default(''),
   }),
 );
 
