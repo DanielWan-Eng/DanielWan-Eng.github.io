@@ -36,8 +36,8 @@ const about = await getAbout();
     </div>
 
     <div class="about-photos" data-reveal>
-      {about.backPhoto && <PolaroidPhoto class="photo-back" image={about.backPhoto} alt={about.backPhotoAlt} rotate={-4} />}
-      <PolaroidPhoto class="photo-front" image={about.photo} alt={about.photoAlt} caption={about.photoCaption} rotate={2} />
+      {about.backPhoto && <PolaroidPhoto class="photo-back" image={about.backPhoto} alt={about.backPhotoAlt} rotate={-3} draggable />}
+      <PolaroidPhoto class="photo-front" image={about.photo} alt={about.photoAlt} caption={about.photoCaption} rotate={3} draggable />
     </div>
 
     <div class="about-col about-col--right">
@@ -110,17 +110,14 @@ const about = await getAbout();
     inset: 0;
   }
 
+  /* Starting positions (from Framer), plus however far the visitor has
+     dragged the photo (--drag-x/--drag-y, set by scripts/drag-photos.ts) */
   .about-photos :global(.photo-back) {
-    translate: -12px 0;
+    translate: calc(-12px + var(--drag-x, 0px)) var(--drag-y, 0px);
   }
 
   .about-photos :global(.photo-front) {
-    translate: 16px 31px;
-  }
-
-  /* Hover state isn't readable from Framer: the front photo straightens slightly */
-  .about-photos:hover :global(.photo-front) {
-    transform: rotate(0deg) scale(1.02);
+    translate: calc(16px + var(--drag-x, 0px)) calc(31px + var(--drag-y, 0px));
   }
 
   /* ---------- Desktop: three columns ---------- */
@@ -167,3 +164,7 @@ const about = await getAbout();
     }
   }
 </style>
+
+<script>
+  import '../../scripts/drag-photos.ts';
+</script>
