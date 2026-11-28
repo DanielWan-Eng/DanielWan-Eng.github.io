@@ -1,0 +1,136 @@
+---
+// "Page not found". Framer page /404: three tilted sticky notes spelling 404
+// in a handwritten font (Mynerve), a short message and a Homepage button.
+// GitHub Pages automatically shows dist/404.html for any unknown address.
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const notes = [
+  { digit: '4', color: 'rgb(179 230 249)', tilt: 2 },
+  { digit: '0', color: 'rgb(238 255 140)', tilt: -2 },
+  { digit: '4', color: 'rgb(255 186 211)', tilt: 2 },
+];
+---
+
+<BaseLayout title="Page not found" description="This page doesn’t exist." noindex>
+  <link slot="head" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mynerve&display=swap" />
+
+  <div class="notfound grain-bg">
+    <div class="notfound-content">
+      <h1 class="visually-hidden">404: page not found</h1>
+
+      <div class="notes" aria-hidden="true">
+        {notes.map((n) => (
+          <div class="note" style={`--note: ${n.color}; --tilt: ${n.tilt}deg`}>
+            <span class="note-lines"></span>
+            <span class="note-digit">{n.digit}</span>
+          </div>
+        ))}
+      </div>
+
+      <p class="notfound-text">
+        Oops! You've reached a page that doesn't exist (404). It might have been moved, deleted, or
+        perhaps never existed. Head back to the homepage to continue browsing!
+      </p>
+
+      <a class="home-button" href="/">
+        Homepage
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .notfound {
+    overflow: clip;
+  }
+
+  .notfound-content {
+    position: relative;
+    min-height: 100vh;
+    max-width: var(--width-page-max);
+    margin: 0 auto;
+    padding: 80px var(--space-5) var(--space-10);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    text-align: center;
+  }
+
+  /* ---------- Sticky notes ---------- */
+  .notes {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .note {
+    position: relative;
+    /* Framer: 380px notes that shrink with the window (≈24vw tablet, 30vw phone) */
+    flex: 0 0 min(380px, 30vw);
+    aspect-ratio: 1;
+    container-type: inline-size; /* lets the digit size follow the note's width */
+    display: grid;
+    place-items: center;
+    background: var(--note);
+    box-shadow: 0 0 4px 0 rgb(0 0 0 / 0.25);
+    transform: rotate(var(--tilt));
+    /* Soft paper "bends" across the note, like Framer's light/dark bands */
+    background-image:
+      linear-gradient(172deg, transparent 38%, rgb(0 0 0 / 0.05) 44%, rgb(255 255 255 / 0.18) 47%, transparent 52%),
+      linear-gradient(176deg, transparent 62%, rgb(0 0 0 / 0.05) 68%, rgb(255 255 255 / 0.15) 71%, transparent 76%);
+  }
+
+  /* Eight faint ruled lines inside a 32px margin */
+  .note-lines {
+    position: absolute;
+    inset: 8.4%;
+    background: repeating-linear-gradient(
+      180deg,
+      transparent 0 calc(100% / 8 - 3px),
+      var(--color-black-5) calc(100% / 8 - 3px) calc(100% / 8)
+    );
+  }
+
+  .note-digit {
+    position: relative;
+    font-family: 'Mynerve', var(--font-note), cursive;
+    /* 220px on a 380px note = 58% of the note's width */
+    font-size: 58cqw;
+    line-height: 1;
+    color: var(--color-black);
+  }
+
+  @media (min-width: 810px) {
+    .note {
+      flex-basis: min(380px, 24.5vw);
+    }
+  }
+
+  .notfound-text {
+    max-width: var(--width-text);
+    margin: 0;
+  }
+
+  .home-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 12px 20px 12px 24px;
+    border: 1px solid var(--color-white-60);
+    border-radius: 27px;
+    color: var(--text-muted);
+    transition: color 0.2s var(--ease-standard), border-color 0.2s var(--ease-standard);
+  }
+
+  .home-button:hover,
+  .home-button:focus-visible {
+    color: var(--text-primary);
+    border-color: var(--color-white);
+    text-decoration: none;
+  }
+</style>
