@@ -1,0 +1,181 @@
+---
+// Home "FAQ Section": a pile of slightly tilted sticky notes. Each note opens
+// to show its answer (plain HTML <details>, so it works without JavaScript).
+// The last note is the "still having questions?" contact card.
+import { site } from '../../data/site';
+
+// Placeholder questions copied from Framer (they came with the template).
+const faqs = [
+  {
+    q: 'What services do you offer?',
+    a: 'I specialize in UI design, web development, and SEO optimization. My goal is to help you create a visually stunning website that performs well and reaches your target audience.',
+  },
+  {
+    q: 'What is your typical project turnaround time?',
+    a: 'It depends on the project’s scope. Generally, a standard web design and development project takes 2-4 weeks. More complex projects may take longer, and I’ll always provide an estimated timeline upfront.',
+  },
+  {
+    q: 'Do you offer ongoing support after the project is completed?',
+    a: 'Yes, I offer ongoing support and maintenance options to keep your website running smoothly. We can discuss the best approach based on your needs.',
+  },
+  {
+    q: 'How do you handle revisions during a project?',
+    a: 'I provide a set number of revisions for each project to ensure you’re happy with the final result. We’ll agree on the number of revisions during the planning phase, and I’ll work with you to incorporate your feedback.',
+  },
+];
+
+// Small alternating tilts, like the Framer layout
+const tilts = [1, -1.2, 0.8, -0.6];
+---
+
+<section class="faq" id="faq" aria-labelledby="faq-title">
+  <h2 id="faq-title">Got Any Questions?</h2>
+
+  <div class="faq-stack" data-reveal>
+    {faqs.map((item, i) => (
+      <details class="faq-note" style={`--tilt: ${tilts[i % tilts.length]}deg`}>
+        <summary>
+          <h3 class="faq-question">{item.q}</h3>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </summary>
+        <p class="faq-answer">{item.a}</p>
+      </details>
+    ))}
+
+    <div class="faq-cta">
+      <p>Still having questions? Please contact me via email:</p>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 55px;
+    padding-top: 160px;
+  }
+
+  .faq-stack {
+    width: 100%;
+    max-width: var(--width-narrow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---------- One sticky note ---------- */
+  .faq-note {
+    position: relative;
+    margin-bottom: -14px; /* notes overlap like a pile of paper */
+    padding: var(--space-6) var(--space-6) 30px var(--space-8);
+    background: linear-gradient(180deg, var(--color-card) 0%, rgb(74 127 138) 100%);
+    border: 1px solid rgb(255 255 255 / 0.27);
+    border-radius: 38px 38px 6px 6px;
+    box-shadow: inset 0 10px 2px 0 rgb(255 255 255 / 0.19), 0 24px 40px 0 rgb(46 46 46 / 0.14);
+    backdrop-filter: blur(4px);
+    transform: rotate(var(--tilt));
+    transition: transform 0.4s var(--ease-standard);
+  }
+
+  .faq-note:hover,
+  .faq-note[open] {
+    transform: rotate(0deg);
+    z-index: 2;
+  }
+
+  .faq-note summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq-note summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-question {
+    font-size: 22px;
+  }
+
+  .faq-icon {
+    flex: 0 0 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-note);
+    font-size: var(--h3-size);
+    color: var(--text-on-paper);
+    transition: transform 0.3s var(--ease-standard);
+  }
+
+  /* "+" turns into "×" when open */
+  .faq-note[open] .faq-icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    margin: var(--space-6) 0 var(--space-4);
+    font-family: var(--font-note-small);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--text-on-paper);
+  }
+
+  /* ---------- Contact card at the bottom of the pile ---------- */
+  .faq-cta {
+    position: relative;
+    z-index: 1;
+    margin-top: var(--space-3);
+    padding: 70px var(--space-5);
+    background: var(--gradient-card);
+    border: var(--border-hairline);
+    border-radius: 29px;
+    box-shadow: var(--shadow-small);
+    text-align: center;
+    font-family: var(--font-note);
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--text-on-paper);
+  }
+
+  .faq-cta p {
+    margin: 0;
+  }
+
+  .faq-cta a {
+    color: var(--text-on-paper);
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 810px) {
+    .faq {
+      padding-top: 200px;
+    }
+
+    .faq-question,
+    .faq-cta {
+      font-size: var(--h3-size);
+    }
+
+    .faq-answer {
+      font-size: var(--note-small-size);
+    }
+
+    .faq-cta {
+      padding: 100px var(--space-5) 100px var(--space-8);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-note,
+    .faq-icon {
+      transition: none;
+    }
+  }
+</style>

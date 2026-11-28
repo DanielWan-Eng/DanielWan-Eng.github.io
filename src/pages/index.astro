@@ -1,16 +1,76 @@
 ---
+// Home page. Framer page "Home" (/).
+// Sections: Hero → Projects ticker → About → FAQ, over one tall
+// sky/mountain/forest background image. Footer comes from BaseLayout.
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import ProjectsTicker from '../components/home/ProjectsTicker.astro';
+import AboutSection from '../components/home/AboutSection.astro';
+import FaqSection from '../components/home/FaqSection.astro';
+import background from '../assets/home/home-background.png';
+import placeholder from '../assets/placeholder-project.svg';
+
+// Placeholder projects until Keystatic content is wired up in Phase 4
+const projects = [
+  { title: 'SCARA 5-DOF', href: '/projects/scara-5-dof', image: placeholder },
+  { title: 'Project Two', href: '/projects', image: placeholder },
+  { title: 'Project Three', href: '/projects', image: placeholder },
+  { title: 'Project Four', href: '/projects', image: placeholder },
+  { title: 'Project Five', href: '/projects', image: placeholder },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout>
+  <div class="home">
+    <!-- Decorative background: sky at the top, mountain and forest further down -->
+    <Image
+      class="home-bg"
+      src={background}
+      alt=""
+      widths={[800, 1440, 2000, 2986]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+    />
+
+    <div class="home-content">
+      <Hero />
+      <ProjectsTicker projects={projects} />
+      <AboutSection />
+      <FaqSection />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .home {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .home-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center top;
+    z-index: 0;
+  }
+
+  .home-content {
+    position: relative;
+    z-index: 1;
+    max-width: var(--width-page-max);
+    margin: 0 auto;
+    padding: 100px var(--space-5) var(--space-12);
+  }
+
+  @media (min-width: 810px) {
+    .home-content {
+      padding: var(--space-12) var(--space-8);
+    }
+  }
+</style>

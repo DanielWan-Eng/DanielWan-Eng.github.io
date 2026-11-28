@@ -1,0 +1,66 @@
+---
+// Home "Hero Section": big title on the left, name + intro on the right
+// with a thin grey line underneath. Fades in on load.
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <h1 id="hero-title" class="hero-title fade-in">Mechatronics Student</h1>
+
+  <div class="hero-intro">
+    <h2 class="hero-name fade-in">Daniel Wan</h2>
+    <p class="hero-text fade-in">
+      Currently studying at Simon Fraser University, specializing in <em>mechanical design, rapid prototyping,</em> and <em>systems integration.</em>
+    </p>
+    <span class="hero-line fade-in" aria-hidden="true"></span>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 140px;
+    padding: var(--space-5) 0 120px;
+  }
+
+  .hero-title {
+    width: 100%;
+  }
+
+  .hero-intro {
+    width: 100%;
+    max-width: 460px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 15px;
+    text-align: right;
+  }
+
+  .hero-name {
+    width: 100%;
+  }
+
+  .hero-text {
+    max-width: var(--width-text);
+  }
+
+  .hero-line {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: rgb(168 168 168);
+  }
+
+  @media (min-width: 810px) {
+    .hero {
+      padding: var(--space-5) var(--space-7) 195px;
+      gap: 255px;
+    }
+    .hero-intro {
+      width: 35.4%; /* Framer: 460px of 1300px */
+      min-width: 380px;
+    }
+  }
+</style>

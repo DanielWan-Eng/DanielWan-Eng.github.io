@@ -1,0 +1,58 @@
+---
+// Framer component: "Photo". A polaroid-style print: off-white frame,
+// photo, and a handwritten caption. Can be tilted with `rotate`.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** Tilt in degrees, e.g. -3 */
+  rotate?: number;
+  class?: string;
+}
+
+const { image, alt, caption, rotate = 0, class: className } = Astro.props;
+---
+
+<figure class:list={['polaroid', className]} style={`--tilt: ${rotate}deg`}>
+  <div class="polaroid-image">
+    <Image src={image} alt={alt} widths={[400, 800]} sizes="(min-width: 810px) 400px, 80vw" />
+  </div>
+  {caption && <figcaption class="polaroid-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .polaroid {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: rgb(248 248 248);
+    box-shadow: 1px 2px 4px 0 rgb(0 0 0 / 0.25);
+    transform: rotate(var(--tilt));
+    transition: transform 0.5s var(--ease-standard);
+  }
+
+  .polaroid-image {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .polaroid-image :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .polaroid-caption {
+    padding: var(--space-3) 0 var(--space-1);
+    text-align: center;
+    font-family: var(--font-note-small);
+    font-size: var(--note-small-size);
+    color: var(--text-on-paper);
+  }
+</style>

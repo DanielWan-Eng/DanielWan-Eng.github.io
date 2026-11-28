@@ -1,0 +1,171 @@
+---
+// Home "About Section": hobbies text (left), a stack of two polaroids
+// (middle), skills text (right), plus the SolidWorks icon and SFU logo.
+// Phone/tablet: one column, without the two logos (as in the Framer phone layout).
+import { Image } from 'astro:assets';
+import PolaroidPhoto from '../PolaroidPhoto.astro';
+import photoDaniel from '../../assets/home/photo-daniel.jpg';
+import photoLake from '../../assets/home/photo-lake.jpg';
+import iconSolidworks from '../../assets/home/icon-solidworks.png';
+import logoSfu from '../../assets/home/logo-sfu.png';
+---
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <h2 id="about-title">About Me</h2>
+
+  <div class="about-grid">
+    <div class="about-col about-col--left">
+      <div class="about-text" data-reveal>
+        <h3 class="about-label">Life / Hobbies</h3>
+        <p>
+          Beyond work, I have a love for retro tech, digital art, and exploring new creative ideas.
+          Whether it’s sketching concepts, gaming on classic consoles, or finding inspiration in
+          old-school design, I’m always looking for fresh ways to mix nostalgia with innovation.
+        </p>
+        <p>I believe creativity isn’t just about visuals - it’s about solving problems in unique ways.</p>
+      </div>
+      <div class="about-graphic">
+        <Image src={iconSolidworks} alt="SolidWorks" width={122} densities={[1, 2]} />
+      </div>
+    </div>
+
+    <div class="about-photos" data-reveal>
+      <PolaroidPhoto class="photo-back" image={photoLake} alt="A lake in British Columbia" rotate={-4} />
+      <PolaroidPhoto class="photo-front" image={photoDaniel} alt="Daniel smiling in sunglasses by the water" caption="Good to meet you" rotate={2} />
+    </div>
+
+    <div class="about-col about-col--right">
+      <div class="about-graphic about-graphic--sfu">
+        <Image src={logoSfu} alt="Simon Fraser University" width={203} densities={[1, 2]} />
+      </div>
+      <div class="about-text about-text--dark" data-reveal>
+        <h3 class="about-label">Skills / Tools</h3>
+        <p>
+          I focus on UI/UX design, web development, and SEO, ensuring that every website I build is
+          both visually engaging and highly functional. I work with Figma for design, Framer for smooth
+          interactions, and Webflow for no-code solutions.
+        </p>
+        <p>
+          My approach is all about usability and performance—creating modern, responsive designs that
+          leave a lasting impact.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    padding-top: var(--space-11);
+  }
+
+  .about-grid {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .about-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .about-text {
+    max-width: var(--width-text);
+    color: var(--color-white);
+  }
+
+  /* "Life / Hobbies", "Skills / Tools": small white labels in the body font */
+  .about-label {
+    margin: 0 0 var(--space-5);
+    font-family: var(--font-body);
+    font-size: var(--body-size);
+    font-weight: var(--body-weight);
+    line-height: var(--body-line-height);
+    letter-spacing: var(--body-letter-spacing);
+    color: var(--color-white);
+  }
+
+  /* The skills text sits on the snowy mountain in Framer, so it's black there.
+     On phone it's over the sky, so it stays white until the desktop layout. */
+  .about-graphic {
+    display: none;
+  }
+
+  /* ---------- Polaroid stack ---------- */
+  .about-photos {
+    position: relative;
+    width: min(100%, 360px);
+    aspect-ratio: 430 / 500;
+    margin: var(--space-6) auto var(--space-9);
+  }
+
+  .about-photos :global(.polaroid) {
+    position: absolute;
+    inset: 0;
+  }
+
+  .about-photos :global(.photo-back) {
+    translate: -12px 0;
+  }
+
+  .about-photos :global(.photo-front) {
+    translate: 16px 31px;
+  }
+
+  /* Hover state isn't readable from Framer: the front photo straightens slightly */
+  .about-photos:hover :global(.photo-front) {
+    transform: rotate(0deg) scale(1.02);
+  }
+
+  /* ---------- Desktop: three columns ---------- */
+  @media (min-width: 1200px) {
+    .about-grid {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-8);
+    }
+
+    .about-col {
+      flex: 1;
+      min-height: 557px;
+    }
+
+    .about-col--right {
+      align-items: flex-end;
+    }
+
+    .about-text--dark,
+    .about-text--dark .about-label {
+      color: var(--color-black);
+    }
+
+    .about-text--dark .about-label {
+      color: var(--color-white);
+    }
+
+    .about-graphic {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      padding-bottom: var(--space-8);
+    }
+
+    .about-graphic--sfu {
+      padding: var(--space-8) 0 0;
+    }
+
+    .about-photos {
+      flex: 0 0 430px;
+      width: 430px;
+      margin: 0;
+    }
+  }
+</style>
