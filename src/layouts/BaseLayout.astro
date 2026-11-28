@@ -11,9 +11,11 @@ interface Props {
   /** Page title; the site name is appended automatically. Omit on the home page. */
   title?: string;
   description?: string;
+  /** Hide the footer's pager (used on the Contact page) */
+  footerPager?: boolean;
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, footerPager = true } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : site.title;
 ---
 
@@ -37,7 +39,7 @@ const fullTitle = title ? `${title} | ${site.name}` : site.title;
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer showPager={footerPager} />
     <script>
       import '../scripts/reveal.ts';
     </script>

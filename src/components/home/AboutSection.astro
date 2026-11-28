@@ -8,10 +8,20 @@ import photoDaniel from '../../assets/home/photo-daniel.jpg';
 import photoLake from '../../assets/home/photo-lake.jpg';
 import iconSolidworks from '../../assets/home/icon-solidworks.png';
 import logoSfu from '../../assets/home/logo-sfu.png';
+
+interface Props {
+  /** Show the "About Me" heading (the /about page has its own h1) */
+  showTitle?: boolean;
+  /** Black skills text, for when it sits on the snowy mountain (Home). Turn
+      off where the background behind it is dark, so it stays readable. */
+  darkSkillsText?: boolean;
+}
+
+const { showTitle = true, darkSkillsText = true } = Astro.props;
 ---
 
-<section class="about" id="about" aria-labelledby="about-title">
-  <h2 id="about-title">About Me</h2>
+<section class="about" id="about" aria-labelledby={showTitle ? 'about-title' : undefined} aria-label={showTitle ? undefined : 'About me'}>
+  {showTitle && <h2 id="about-title">About Me</h2>}
 
   <div class="about-grid">
     <div class="about-col about-col--left">
@@ -38,7 +48,7 @@ import logoSfu from '../../assets/home/logo-sfu.png';
       <div class="about-graphic about-graphic--sfu">
         <Image src={logoSfu} alt="Simon Fraser University" width={203} densities={[1, 2]} />
       </div>
-      <div class="about-text about-text--dark" data-reveal>
+      <div class:list={['about-text', { 'about-text--dark': darkSkillsText }]} data-reveal>
         <h3 class="about-label">Skills / Tools</h3>
         <p>
           I focus on UI/UX design, web development, and SEO, ensuring that every website I build is

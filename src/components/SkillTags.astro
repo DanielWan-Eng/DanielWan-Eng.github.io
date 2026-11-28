@@ -1,0 +1,35 @@
+---
+// A wrapping row of small "paper tag" labels for skills or tools.
+interface Props {
+  skills: string[];
+  /** Accessible name for the list, e.g. "Skills" */
+  label?: string;
+}
+
+const { skills, label = 'Skills' } = Astro.props;
+---
+
+<ul class="skill-tags" aria-label={label}>
+  {skills.map((s) => <li>{s}</li>)}
+</ul>
+
+<style>
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .skill-tags li {
+    padding: 4px 12px;
+    background: rgb(223 227 230 / 0.92);
+    border-radius: 3px;
+    font-family: var(--font-note-small);
+    font-size: 15px;
+    letter-spacing: 0;
+    color: var(--text-on-paper);
+  }
+</style>

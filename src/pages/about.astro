@@ -1,0 +1,101 @@
+---
+// About page. Framer has no separate About page (About is a section on Home),
+// so this reuses the Home About section and sky background, with an intro on top.
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutSection from '../components/home/AboutSection.astro';
+import SkillTags from '../components/SkillTags.astro';
+import { resume } from '../data/resume';
+import background from '../assets/home/home-background.png';
+---
+
+<BaseLayout title="About" description="About Daniel Wan: mechatronics student at Simon Fraser University who likes building robots, prototypes and things that move.">
+  <div class="about-page">
+    <Image class="about-bg" src={background} alt="" widths={[800, 1440, 2000, 2986]} sizes="100vw" loading="eager" />
+
+    <div class="about-content">
+      <header class="about-intro fade-in">
+        <h1>About Me</h1>
+        <div class="about-intro-text">
+          <p class="about-headline">Mechatronics student who likes turning ideas into things that move.</p>
+          <p>
+            I’m Daniel, studying at Simon Fraser University with a focus on <em>mechanical design,
+            rapid prototyping</em> and <em>systems integration</em>. Based in British Columbia.
+          </p>
+          <SkillTags skills={resume.skills} />
+        </div>
+      </header>
+
+      <AboutSection showTitle={false} darkSkillsText={false} />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .about-page {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    /* Start lower in the image so the mountain sits behind the About section */
+    object-position: center 35%;
+  }
+
+  .about-content {
+    position: relative;
+    z-index: 1;
+    max-width: var(--width-page-max);
+    margin: 0 auto;
+    padding: 110px var(--space-5) var(--space-12);
+  }
+
+  .about-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .about-intro-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: 560px;
+  }
+
+  .about-headline {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 1200px) {
+    .about-content {
+      padding: var(--space-12) var(--space-8);
+    }
+
+    .about-intro {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .about-intro-text {
+      align-items: flex-end;
+      text-align: right;
+    }
+
+    .about-intro-text :global(.skill-tags) {
+      justify-content: flex-end;
+    }
+  }
+</style>

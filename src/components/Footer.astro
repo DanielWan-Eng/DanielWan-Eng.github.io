@@ -1,8 +1,14 @@
 ---
-// Framer component: "Footer" with the "Pager" device in the middle.
-// The pager is a little retro device: a screen showing the email, social buttons,
-// and a blue Contact button. It floats up and down slowly, and tilts on hover.
+// Framer component: "Footer": links, the Pager device, and the copyright line.
+import Pager from './Pager.astro';
 import { site } from '../data/site';
+
+interface Props {
+  /** Hide the pager (the Contact page already shows a big one) */
+  showPager?: boolean;
+}
+
+const { showPager = true } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -14,23 +20,7 @@ const year = new Date().getFullYear();
       ))}
     </ul>
 
-    <div class="pager">
-      <div class="pager-screen-area">
-        <div class="pager-screen">
-          <p class="pager-label">Contact me via email</p>
-          <a class="pager-email" href={`mailto:${site.email}`}>{site.email}</a>
-        </div>
-      </div>
-
-      <div class="pager-bottom">
-        <ul class="pager-socials">
-          {site.socials.map((s) => (
-            <li><a class="pager-btn pager-btn--social" href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a></li>
-          ))}
-        </ul>
-        <a class="pager-btn pager-btn--contact" href={`mailto:${site.email}`}>Contact</a>
-      </div>
-    </div>
+    {showPager && <Pager />}
 
     <p class="copyright">Copyright@{year}</p>
   </div>
@@ -55,7 +45,9 @@ const year = new Date().getFullYear();
 
   .footer-links {
     display: flex;
-    gap: var(--space-8);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-4) var(--space-8);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -71,137 +63,12 @@ const year = new Date().getFullYear();
     text-decoration: none;
   }
 
-  /* ---------- Pager ---------- */
-  .pager {
-    width: 100%;
-    max-width: 562px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-    padding: var(--space-6);
-    background: rgb(122 130 150 / 0.21);
-    border: 1px solid rgb(255 255 255 / 0.08);
-    border-radius: 26px;
-    box-shadow: inset 0 9px 12px 0 rgb(255 255 255 / 0.11), 0 13px 34px 0 rgb(0 0 0 / 0.2);
-    animation: pager-float 1.9s var(--ease-standard) infinite alternate;
-    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  .pager:hover {
-    animation-play-state: paused;
-    transform: scale(1.02) rotate(-2deg);
-  }
-
-  @keyframes pager-float {
-    from { translate: 0 0; }
-    to { translate: 0 -15px; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pager { animation: none; transition: none; }
-    .pager:hover { transform: none; }
-  }
-
-  .pager-screen-area {
-    padding: var(--space-6);
-    background: rgb(38 39 43);
-    border-radius: var(--radius-sm);
-    box-shadow: inset 0 0 4px 0 rgb(8 8 8);
-  }
-
-  .pager-screen {
-    min-height: 120px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
-    background: rgb(223 227 230);
-    border-radius: 16px;
-    text-align: center;
-  }
-
-  .pager-label {
-    margin: 0;
-    font-family: var(--font-note-small);
-    font-size: 15px;
-    letter-spacing: 0.02em;
-    color: var(--text-on-paper);
-  }
-
-  .pager-email {
-    font-family: var(--font-note);
-    font-size: 26px;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    color: var(--text-on-paper);
-    overflow-wrap: anywhere;
-  }
-
-  /* Framer "Pager Link Style": black, underline on hover */
-  .pager-email:hover,
-  .pager-email:focus-visible {
-    color: var(--text-on-paper);
-    text-decoration: underline;
-  }
-
-  .pager-bottom {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-6);
-  }
-
-  .pager-socials {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .pager-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: var(--space-6);
-    transition: filter 0.2s var(--ease-standard), transform 0.2s var(--ease-standard);
-  }
-
-  .pager-btn:hover,
-  .pager-btn:focus-visible {
-    text-decoration: none;
-    filter: brightness(1.25);
-  }
-
-  .pager-btn:active {
-    transform: translateY(1px);
-  }
-
-  .pager-btn--social {
-    min-width: 72px;
-    border-radius: 34px;
-    background: rgb(23 23 23);
-    color: rgb(255 255 255 / 0.5);
-    box-shadow: 0 1px 4px 0 rgb(8 8 8), inset 0 0 4px 0 rgb(8 8 8);
-  }
-
-  .pager-btn--contact {
-    padding: var(--space-6) var(--space-8);
-    border-radius: var(--radius-lg);
-    background: rgb(27 40 135);
-    border: 1px solid rgb(255 255 255 / 0.05);
-    color: var(--color-white);
-    box-shadow: 0 1px 8px 0 rgb(8 8 8), inset 0 0 8px 0 rgb(8 8 8);
-  }
-
   .copyright {
     margin: 0;
     color: var(--text-muted);
   }
 
-  /* ---------- Tablet and up: bordered rounded box, pager in one row ---------- */
+  /* Tablet and up: bordered rounded box */
   @media (min-width: 810px) {
     .footer {
       padding: var(--space-8);
@@ -210,32 +77,6 @@ const year = new Date().getFullYear();
     .footer-content {
       border: 1px solid var(--color-white-20);
       border-radius: var(--radius-sm);
-    }
-
-    .pager {
-      padding: 54px var(--space-6);
-    }
-
-    .pager-screen {
-      min-height: 160px;
-    }
-
-    .pager-label {
-      font-size: var(--note-small-size);
-    }
-
-    .pager-email {
-      font-size: var(--h3-size);
-    }
-
-    .pager-bottom {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .pager-socials {
-      justify-content: flex-start;
     }
   }
 </style>

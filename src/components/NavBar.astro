@@ -23,7 +23,7 @@ import logo from '../assets/logo-dw.png';
       </ul>
 
       <!-- Framer: "CTA Nav Bar" — a slightly tilted paper pill -->
-      <a class="cta" href={`mailto:${site.email}`}>
+      <a class="cta" href="/contact">
         <svg class="cta-icon" viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="11" fill="currentColor" />
           <circle cx="12" cy="9.5" r="3.6" fill="#cfe9f5" />
@@ -84,7 +84,7 @@ import logo from '../assets/logo-dw.png';
 
   .nav-links {
     display: flex;
-    gap: var(--space-8);
+    gap: var(--space-5); /* tighter on phones so three links fit */
     list-style: none;
     margin: 0;
     padding: 0;
@@ -137,6 +137,9 @@ import logo from '../assets/logo-dw.png';
     }
     .cta {
       display: inline-flex;
+    }
+    .nav-links {
+      gap: var(--space-8);
     }
   }
 </style>

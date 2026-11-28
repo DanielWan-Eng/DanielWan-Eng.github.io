@@ -117,6 +117,45 @@ img {
   }
 }
 
+/* Dark page with faint film grain (Framer: noise image at 8% opacity).
+   Put on a wrapper with position: relative. */
+.grain-bg {
+  position: relative;
+  background: var(--surface-page);
+}
+
+.grain-bg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.08;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Paper pill button, same look as the navbar "Contact Me" button */
+.paper-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(187deg, rgb(255 255 255 / 0.5) -11%, rgb(129 196 230) 100%);
+  color: var(--color-black);
+  font-family: var(--font-note-small);
+  font-size: var(--note-small-size);
+  letter-spacing: 0;
+  transform: rotate(-1deg);
+  transition: transform 0.3s var(--ease-standard);
+}
+
+.paper-button:hover,
+.paper-button:focus-visible {
+  color: var(--color-black);
+  transform: rotate(0deg) translateY(-1px);
+  text-decoration: none;
+}
+
 /* Text only for screen readers */
 .visually-hidden {
   position: absolute;
