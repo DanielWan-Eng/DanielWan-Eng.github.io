@@ -32,7 +32,7 @@ import background from '../../assets/home/home-background.png';
       <ul class="projects-list fade-in">
         {projects.map((p) => (
           <li>
-            <ProjectCard title={p.title} href={`/projects/${p.slug}`} image={p.image} alt={p.alt} tint={p.tint} />
+            <ProjectCard title={p.shortTitle} href={`/projects/${p.slug}`} image={p.cover.image} alt={p.cover.alt} tint={p.tint} />
           </li>
         ))}
       </ul>

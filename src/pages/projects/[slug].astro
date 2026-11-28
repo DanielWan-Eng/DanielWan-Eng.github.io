@@ -1,0 +1,257 @@
+---
+// Project detail page, one per project. Framer page "Articles Detail" (/work/:slug).
+// Desktop: title, description and facts pinned on the left; a column of
+// slightly tilted framed images on the right that slide over each other
+// as you scroll, ending with a "Like what you see?" card.
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { projects, type Project } from '../../data/projects';
+import { site } from '../../data/site';
+import paperclip from '../../assets/paperclip.svg';
+
+// Astro builds one static page per project listed here.
+export const getStaticPaths = (() =>
+  projects.map((project) => ({ params: { slug: project.slug }, props: { project } }))) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const facts = [
+  { label: 'Place', value: project.place },
+  { label: 'Skills Used', value: project.skills },
+  { label: 'Year', value: project.year },
+].filter((f) => f.value);
+---
+
+<BaseLayout title={project.shortTitle} description={project.description}>
+  <div class="detail-page">
+    <div class="detail-layout">
+      <header class="detail-info fade-in">
+        <div class="detail-text">
+          <h1 class="detail-title">{project.title}</h1>
+          <p>{project.description}</p>
+        </div>
+
+        {project.link && (
+          <a class="detail-link" href={project.link} target="_blank" rel="noopener noreferrer">View project ↗</a>
+        )}
+
+        {facts.length > 0 && (
+          <dl class="detail-facts">
+            {facts.map((f) => (
+              <div class:list={['fact', { 'fact--wide': f.label === 'Skills Used' }]}>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </header>
+
+      <div class="detail-gallery fade-in">
+        {project.gallery.map((item, i) => (
+          <figure class:list={['frame', { 'frame--first': i === 0 }]} style={`--tilt: ${i % 2 === 0 ? 1 : -1}deg`}>
+            {i === 0 && <img class="paperclip" src={paperclip.src} alt="" width="49" height="150" />}
+            <Image
+              src={item.image}
+              alt={item.alt}
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 1200px) 640px, 92vw"
+              loading={i === 0 ? 'eager' : 'lazy'}
+            />
+          </figure>
+        ))}
+
+        <div class="frame frame--cta" style={`--tilt: ${project.gallery.length % 2 === 0 ? 1 : -1}deg`}>
+          <div class="cta-inner">
+            <p>Like what you see? Contact me!</p>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .detail-page {
+    position: relative;
+    background: var(--surface-page);
+    overflow: clip;
+  }
+
+  /* Subtle film grain (Framer uses a noise image at 8% opacity) */
+  .detail-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.08;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .detail-layout {
+    position: relative;
+    max-width: var(--width-page-max);
+    margin: 0 auto;
+    padding: 100px var(--space-5) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-9);
+  }
+
+  /* ---------- Left: text and facts ---------- */
+  .detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .detail-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  /* An <h1> for the page outline, styled like Framer's H2 */
+  .detail-title {
+    font-size: var(--h2-size);
+    line-height: var(--h2-line-height);
+    letter-spacing: var(--h2-letter-spacing);
+  }
+
+  .detail-link {
+    align-self: flex-start;
+    padding: 12px 24px;
+    border-radius: var(--radius-pill);
+    border: var(--border-hairline);
+    color: var(--text-primary);
+  }
+
+  .detail-link:hover {
+    background: var(--color-white-20);
+    text-decoration: none;
+  }
+
+  .detail-facts {
+    display: flex;
+    gap: var(--space-8);
+    margin: 0;
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .fact--wide {
+    flex: 1;
+  }
+
+  .fact dd {
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  /* ---------- Right: framed images ---------- */
+  .detail-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .frame {
+    position: relative;
+    margin: 0;
+    padding: var(--space-2);
+    background: var(--color-white);
+    transform: rotate(var(--tilt));
+  }
+
+  .frame :global(img:not(.paperclip)) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .paperclip {
+    position: absolute;
+    top: -20px;
+    left: 43px;
+    z-index: 2;
+    width: 49px;
+    height: 150px;
+  }
+
+  .frame--cta {
+    padding: var(--space-2);
+  }
+
+  .cta-inner {
+    aspect-ratio: 4 / 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    background: var(--surface-page);
+    text-align: center;
+    font-family: var(--font-note);
+    font-size: 24px;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--color-white);
+  }
+
+  .cta-inner p {
+    margin: 0;
+  }
+
+  .cta-inner a {
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 810px) {
+    .detail-facts {
+      gap: var(--space-10);
+    }
+    .cta-inner {
+      font-size: var(--h3-size);
+    }
+  }
+
+  /* ---------- Desktop: two columns, both pinned ---------- */
+  @media (min-width: 1200px) {
+    .detail-layout {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-8);
+      padding: var(--space-12) var(--space-8);
+    }
+
+    .detail-info {
+      flex: 1;
+      max-width: 550px;
+      padding-right: var(--space-8);
+      position: sticky;
+      top: 90px;
+    }
+
+    .detail-gallery {
+      flex: 1;
+      max-width: 640px;
+    }
+
+    /* Each frame pins near the top, so the next one slides over it */
+    .frame {
+      position: sticky;
+      top: 90px;
+    }
+  }
+</style>

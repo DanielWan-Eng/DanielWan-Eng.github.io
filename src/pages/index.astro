@@ -12,7 +12,13 @@ import background from '../assets/home/home-background.png';
 import { projects as allProjects } from '../data/projects';
 
 // Placeholder projects until Keystatic content is wired up in Phase 4
-const projects = allProjects.map((p) => ({ ...p, href: `/projects/${p.slug}` }));
+const projects = allProjects.map((p) => ({
+  title: p.shortTitle,
+  href: `/projects/${p.slug}`,
+  image: p.cover.image,
+  alt: p.cover.alt,
+  tint: p.tint,
+}));
 ---
 
 <BaseLayout>
