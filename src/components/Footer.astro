@@ -1,7 +1,13 @@
 ---
 // Framer component: "Footer": links, the Pager device, and the copyright line.
+import { Image } from 'astro:assets';
 import Pager from './Pager.astro';
 import { getSite } from '../lib/content';
+import dwLogo from '../assets/footer-dw.png';
+
+// The sliding DW logos behind the pager (Framer "Ticker"). Two identical
+// sets slide left by one set's width, then loop, so it never shows a seam.
+const LOGOS_PER_SET = 5; // 5 × 400px = 2000px, wider than the widest footer
 
 const site = await getSite();
 
@@ -16,6 +22,16 @@ const year = new Date().getFullYear();
 
 <footer class="footer">
   <div class="footer-content">
+    {showPager && (
+      <div class="footer-ticker" aria-hidden="true">
+        <div class="footer-ticker-track">
+          {Array.from({ length: LOGOS_PER_SET * 2 }, () => (
+            <Image src={dwLogo} alt="" width={400} height={300} fit="cover" densities={[1, 2]} />
+          ))}
+        </div>
+      </div>
+    )}
+
     <ul class="footer-links">
       {site.nav.map((link) => (
         <li><a href={link.href}>{link.label}</a></li>
@@ -35,6 +51,8 @@ const year = new Date().getFullYear();
   }
 
   .footer-content {
+    position: relative;
+    overflow: hidden; /* keeps the sliding logos inside the rounded box */
     max-width: var(--width-page-max);
     margin: 0 auto;
     display: flex;
@@ -43,6 +61,55 @@ const year = new Date().getFullYear();
     gap: var(--space-9);
     padding: var(--space-5) var(--space-5);
     border-top: 1px solid var(--color-white-20);
+  }
+
+  /* ---------- Sliding DW logos (Framer "Ticker") ----------
+     Full width, 396px tall, centred behind the pager. Moves left at 50px
+     per second; both edges fade out over 25% of the width. */
+  .footer-ticker {
+    position: absolute;
+    inset: 50% 0 auto 0;
+    height: 396px;
+    translate: 0 -50%;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, #000 25%, #000 75%, transparent);
+  }
+
+  .footer-ticker-track {
+    display: flex;
+    flex-shrink: 0;
+    /* 2000px (one set) at 50px/s = 40s per loop */
+    animation: footer-ticker 40s linear infinite;
+  }
+
+  .footer-ticker-track :global(img) {
+    display: block;
+    width: 400px;
+    height: 300px;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  @keyframes footer-ticker {
+    to {
+      translate: -50% 0; /* exactly one set: the second set is now where the first began */
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .footer-ticker-track {
+      animation: none;
+    }
+  }
+
+  /* Links, pager and copyright sit above the logos */
+  .footer-links,
+  .footer-content > :global(.pager),
+  .copyright {
+    position: relative;
+    z-index: 1;
   }
 
   .footer-links {
