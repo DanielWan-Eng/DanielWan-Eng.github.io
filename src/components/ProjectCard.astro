@@ -11,12 +11,14 @@ interface Props {
   image: ImageMetadata;
   /** Describe the image for screen readers. Defaults to the project title. */
   alt?: string;
+  /** Optional colour wash over the glass (Framer: "Disk Color"), e.g. "rgb(168 44 44 / 0.24)" */
+  tint?: string;
 }
 
-const { title, href, image, alt = title } = Astro.props;
+const { title, href, image, alt = title, tint } = Astro.props;
 ---
 
-<a class="project-card" href={href}>
+<a class="project-card" href={href} style={tint ? `--card-tint: ${tint}` : undefined}>
   <div class="project-card-media">
     <Image src={image} alt={alt} widths={[320, 640]} sizes="(min-width: 810px) 314px, 80vw" />
   </div>
@@ -33,21 +35,32 @@ const { title, href, image, alt = title } = Astro.props;
     max-width: 366px;
     aspect-ratio: 366 / 362;
     padding: 32px 25px;
-    background: rgb(255 255 255 / 0.08);
+    /* Tint colour layered over the frosted glass */
+    background: linear-gradient(var(--card-tint, transparent), var(--card-tint, transparent)), rgb(255 255 255 / 0.08);
     border: 1px solid var(--color-white-19);
     border-radius: 6px;
     backdrop-filter: blur(6px);
     color: var(--text-on-paper);
     text-decoration: none;
-    transition: transform 0.4s var(--ease-standard), background-color 0.4s var(--ease-standard);
+    transition: transform 0.4s var(--ease-standard);
   }
 
-  /* Hover state isn't in Framer: a gentle lift as a stand-in */
+  /* Framer: "Disk with 3D Hover". Framer follows the mouse; this is a fixed
+     3D tilt as a lighter stand-in (no JavaScript). */
   .project-card:hover,
   .project-card:focus-visible {
-    transform: translateY(-4px);
-    background: rgb(255 255 255 / 0.14);
+    transform: perspective(900px) rotateX(4deg) rotateY(-6deg) translateY(-4px);
     text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card {
+      transition: none;
+    }
+    .project-card:hover,
+    .project-card:focus-visible {
+      transform: none;
+    }
   }
 
   .project-card-media {

@@ -9,16 +9,10 @@ import ProjectsTicker from '../components/home/ProjectsTicker.astro';
 import AboutSection from '../components/home/AboutSection.astro';
 import FaqSection from '../components/home/FaqSection.astro';
 import background from '../assets/home/home-background.png';
-import placeholder from '../assets/placeholder-project.svg';
+import { projects as allProjects } from '../data/projects';
 
 // Placeholder projects until Keystatic content is wired up in Phase 4
-const projects = [
-  { title: 'SCARA 5-DOF', href: '/projects/scara-5-dof', image: placeholder },
-  { title: 'Project Two', href: '/projects', image: placeholder },
-  { title: 'Project Three', href: '/projects', image: placeholder },
-  { title: 'Project Four', href: '/projects', image: placeholder },
-  { title: 'Project Five', href: '/projects', image: placeholder },
-];
+const projects = allProjects.map((p) => ({ ...p, href: `/projects/${p.slug}` }));
 ---
 
 <BaseLayout>

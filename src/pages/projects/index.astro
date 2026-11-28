@@ -1,0 +1,122 @@
+---
+// Projects list. Framer page "Blog" (/work).
+// Desktop: title and intro stay pinned on the left while the project cards
+// scroll by on the right. Phone: one column.
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { projects } from '../../data/projects';
+// Framer uses a Vancouver stock photo here; we reuse the Home sky instead (licensing).
+import background from '../../assets/home/home-background.png';
+---
+
+<BaseLayout title="Projects" description="Engineering projects by Daniel Wan: robotics, mechanical design and prototyping.">
+  <div class="projects-page">
+    <Image
+      class="projects-bg"
+      src={background}
+      alt=""
+      widths={[800, 1440, 2000, 2986]}
+      sizes="100vw"
+      loading="eager"
+    />
+
+    <div class="projects-layout">
+      <header class="projects-intro fade-in">
+        <h1>Projects</h1>
+        <p>
+          A collection of projects I’ve <strong>designed</strong> and <strong>developed</strong>, combining creativity, functionality, and seamless user experience. Each project is crafted with attention to detail and a focus on delivering real impact.
+        </p>
+      </header>
+
+      <ul class="projects-list fade-in">
+        {projects.map((p) => (
+          <li>
+            <ProjectCard title={p.title} href={`/projects/${p.slug}`} image={p.image} alt={p.alt} tint={p.tint} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .projects-page {
+    position: relative;
+    /* clip (not hidden) so the sticky intro still works */
+    overflow: clip;
+    background: var(--surface-page);
+  }
+
+  .projects-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .projects-layout {
+    position: relative;
+    z-index: 1;
+    max-width: var(--width-page-max);
+    margin: 0 auto;
+    padding: 110px var(--space-5) var(--space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-9);
+  }
+
+  .projects-intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: var(--width-text);
+  }
+
+  .projects-intro strong {
+    color: var(--color-white);
+    font-weight: var(--body-weight);
+  }
+
+  .projects-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-11);
+  }
+
+  .projects-list > li {
+    width: 100%;
+    max-width: 366px;
+  }
+
+  /* Desktop: intro pinned on the left, cards on the right */
+  @media (min-width: 1200px) {
+    .projects-layout {
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-8);
+      padding: var(--space-12) var(--space-8);
+    }
+
+    .projects-intro {
+      flex: 1;
+      position: sticky;
+      top: var(--space-12);
+    }
+
+    .projects-list {
+      flex: 1;
+      max-width: 800px;
+      align-items: flex-end;
+      gap: 60px;
+    }
+  }
+</style>
