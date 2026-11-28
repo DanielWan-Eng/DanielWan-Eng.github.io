@@ -47,6 +47,7 @@ const [home, site] = await Promise.all([getHome(), getSite()]);
 
   .hero-text {
     max-width: var(--width-text);
+    margin: 0; /* spacing comes from the gap above, as in Framer */
   }
 
   .hero-line {
@@ -58,11 +59,24 @@ const [home, site] = await Promise.all([getHome(), getSite()]);
 
   @media (min-width: 810px) {
     .hero {
-      padding: var(--space-5) var(--space-7) 195px;
+      padding: var(--space-5) 30px 195px; /* Framer Desktop */
       gap: 255px;
     }
     .hero-intro {
-      width: 35.4%; /* Framer: 460px of 1300px, at every width from tablet up */
+      width: 35.4%; /* Framer: 460px of 1300px, from tablet up to 1919px */
+    }
+  }
+
+  /* Wide screens (Framer's "Largest Desktop", 1920px and up): more padding,
+     a narrower intro, and taller overall, so the Projects row starts just
+     below the first screen */
+  @media (min-width: 1920px) {
+    .hero {
+      padding: 35px 60px 257px;
+    }
+    .hero-intro {
+      width: 26%;
+      gap: 17px;
     }
   }
 </style>
