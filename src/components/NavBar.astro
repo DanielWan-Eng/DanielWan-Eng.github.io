@@ -1,6 +1,7 @@
 ---
 // Framer component: "Navbar" (uses "Navigation", "Nav Links", "CTA Nav Bar").
-// Fixed to the top of the page, transparent, with a thin bottom border.
+// Fixed to the top of the page with a thin bottom border. Transparent at the
+// top of the page, fading to dark as you scroll down (and back again).
 // Phone (< 810px): name + links only. The logo and Contact button are hidden, as in Framer.
 import { Image } from 'astro:assets';
 import { getSite } from '../lib/content';
@@ -38,16 +39,20 @@ const site = await getSite();
 </header>
 
 <script>
-  // Switch to the dark navbar the first time the page scrolls down.
-  const navbar = document.querySelector('.navbar');
-  const onScroll = () => {
-    if (window.scrollY > 0) {
-      navbar?.classList.add('is-scrolled');
-      window.removeEventListener('scroll', onScroll);
-    }
+  // Transparent at the top of the page, darkening as you scroll down and
+  // lightening again as you scroll back up. The script only sets
+  // --nav-dark (0 = transparent, 1 = fully dark); the CSS does the rest.
+  const FADE_DISTANCE = 150; // px of scrolling from transparent to fully dark
+
+  const navbar = document.querySelector<HTMLElement>('.navbar');
+
+  const update = () => {
+    const amount = Math.min(Math.max(window.scrollY / FADE_DISTANCE, 0), 1);
+    navbar?.style.setProperty('--nav-dark', amount.toFixed(3));
   };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll(); // e.g. after a reload halfway down the page
+
+  window.addEventListener('scroll', update, { passive: true });
+  update(); // e.g. after a reload halfway down the page
 </script>
 
 <style>
@@ -56,17 +61,23 @@ const site = await getSite();
     inset: 0 0 auto 0;
     z-index: 10;
     border-bottom: 1px solid var(--color-white-20);
-    transition: background-color 0.4s var(--ease-standard);
   }
 
-  /* Framer "Variant 2": once you scroll down, the bar turns solid dark and
-     the logo turns light grey. It stays that way (like Framer). */
-  .navbar.is-scrolled {
+  /* The dark background (Framer "Variant 2") is a layer behind the bar's
+     content whose opacity follows the scroll position (--nav-dark, set by
+     the script above). At the top of the page it's fully transparent. */
+  .navbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: var(--surface-page);
+    opacity: var(--nav-dark, 0);
   }
 
-  .navbar.is-scrolled .brand-logo {
-    filter: invert(1);
+  /* The dark logo turns light grey as the bar darkens */
+  .brand-logo {
+    filter: invert(var(--nav-dark, 0));
   }
 
   .navbar-inner {
@@ -96,7 +107,6 @@ const site = await getSite();
     height: 38px;
     object-fit: cover;
     opacity: 0.54;
-    transition: filter 0.4s var(--ease-standard);
   }
 
   .brand-name {
