@@ -2,14 +2,16 @@
 // Framer component: "Navbar" (uses "Navigation", "Nav Links", "CTA Nav Bar").
 // Fixed to the top of the page, transparent, with a thin bottom border.
 // Phone (< 810px): name + links only. The logo and Contact button are hidden, as in Framer.
+import { Image } from 'astro:assets';
 import { site } from '../data/site';
+import logo from '../assets/logo-dw.png';
 ---
 
 <header class="navbar">
   <nav class="navbar-inner" aria-label="Main">
     <a class="brand" href="/">
-      <!-- Placeholder for the "DW" logo image from Framer (see Phase 2 notes) -->
-      <span class="brand-logo" aria-hidden="true">DW</span>
+      <!-- Decorative: the name next to it already labels the link -->
+      <Image class="brand-logo" src={logo} alt="" width={71} densities={[1, 2]} loading="eager" />
       <span class="brand-name">{site.name}</span>
     </a>
 
@@ -60,12 +62,13 @@ import { site } from '../data/site';
     text-decoration: none;
   }
 
+  /* Framer: Logo instance, 71x38 at 54% opacity. The PNG has empty space
+     above and below the letters, so object-fit: cover crops it like Framer does. */
   .brand-logo {
     display: none; /* shown from tablet up */
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 38px;
-    line-height: 1;
+    width: 71px;
+    height: 38px;
+    object-fit: cover;
     opacity: 0.54;
   }
 
@@ -130,7 +133,7 @@ import { site } from '../data/site';
 
   @media (min-width: 810px) {
     .brand-logo {
-      display: inline;
+      display: block;
     }
     .cta {
       display: inline-flex;
