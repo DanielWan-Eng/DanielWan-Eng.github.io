@@ -39,7 +39,8 @@
   --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;  /* h1, h2 */
   --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* paragraphs, nav */
   --font-note: "Nanum Gothic Coding", ui-monospace, monospace;            /* Framer: Hand Written Medium */
-  --font-note-small: "Necto Mono", "Nanum Gothic Coding", ui-monospace, monospace; /* Framer: Hand Written Small */
+  /* Framer: Hand Written Small. Framer uses Necto Mono (not on Google Fonts); DM Mono is the stand-in. */
+  --font-note-small: "DM Mono", ui-monospace, monospace;
 
   /* H1 (Framer preset, Instrument Serif 400) — size changes per breakpoint below */
   --h1-size: 60px;
@@ -64,7 +65,7 @@
   --body-letter-spacing: -0.02em;
   --body-paragraph-spacing: 20px;
 
-  /* "Hand Written Small" (Necto Mono 400) */
+  /* "Hand Written Small" (DM Mono 400, stand-in for Necto Mono) */
   --note-small-size: 18px;
 
   /* ---------- Spacing (values that repeat in the Framer layout) ---------- */
