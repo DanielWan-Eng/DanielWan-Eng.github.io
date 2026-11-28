@@ -1,0 +1,124 @@
+/*
+ * Design tokens taken from the Framer project "Daniel Porfolio".
+ * Names in comments (e.g. Framer: "White 60% Opacity") match Framer's style names
+ * so you can find the same value on both sides.
+ *
+ * Breakpoints (CSS variables can't be used inside @media, so use these numbers directly):
+ *   phone    0 – 809px
+ *   tablet   810px+      @media (min-width: 810px)
+ *   desktop  1200px+     @media (min-width: 1200px)   (text styles switch here)
+ *   wide     1440px+     @media (min-width: 1440px)   (Framer's main desktop frame)
+ *   largest  1920px+     @media (min-width: 1920px)
+ */
+
+:root {
+  /* ---------- Colors (Framer color styles) ---------- */
+  --color-white: rgb(255 255 255);               /* Framer: White */
+  --color-white-60: rgb(255 255 255 / 0.6);      /* Framer: White 60% Opacity (body text) */
+  --color-white-20: rgb(255 255 255 / 0.2);      /* Framer: White 20% Opacity */
+  --color-white-19: rgb(255 255 255 / 0.19);     /* raw value used on card/nav borders */
+  --color-black: rgb(0 0 0);                     /* Framer: Black (text on paper/sticky notes) */
+  --color-black-5: rgb(0 0 0 / 0.05);            /* Framer: Black 5% Opacity */
+  --color-background: rgb(13 13 13);             /* Framer: Background (#0d0d0d) */
+  --color-sticky-note: rgb(238 255 140);         /* Framer: Sticky Notes Default */
+  --color-brown-light: rgb(191 151 98);          /* Framer: Brown Light */
+  --color-card: rgb(145 230 227 / 0.46);         /* Framer: cards (FAQ notes) */
+  --color-card-solid: rgb(145 230 227);          /* cards colour at full opacity */
+
+  /* Gradient used on the FAQ "still having questions" note */
+  --gradient-card: linear-gradient(180deg, rgb(145 230 227) 0%, rgb(171 171 171) 100%);
+
+  /* Semantic aliases: use these in components */
+  --text-primary: var(--color-white);
+  --text-muted: var(--color-white-60);
+  --text-on-paper: var(--color-black);
+  --surface-page: var(--color-background);
+  --border-subtle: var(--color-white-20);
+
+  /* ---------- Typography ---------- */
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;  /* h1, h2 */
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; /* paragraphs, nav */
+  --font-note: "Nanum Gothic Coding", ui-monospace, monospace;            /* Framer: Hand Written Medium */
+  --font-note-small: "Necto Mono", "Nanum Gothic Coding", ui-monospace, monospace; /* Framer: Hand Written Small */
+
+  /* H1 (Framer preset, Instrument Serif 400) — size changes per breakpoint below */
+  --h1-size: 60px;
+  --h1-line-height: 1.1;
+  --h1-letter-spacing: -0.04em;
+
+  /* H2 (Instrument Serif 400) */
+  --h2-size: 40px;
+  --h2-line-height: 1.2;
+  --h2-letter-spacing: -0.02em;
+  --h2-paragraph-spacing: 40px;
+
+  /* H3 / "Hand Written Medium" (Nanum Gothic Coding 400, 32px at all sizes) */
+  --h3-size: 32px;
+  --h3-line-height: 1.4;
+  --h3-letter-spacing: -0.02em;
+
+  /* Body (DM Sans 500) */
+  --body-size: 16px;
+  --body-weight: 500;
+  --body-line-height: 1.4;
+  --body-letter-spacing: -0.02em;
+  --body-paragraph-spacing: 20px;
+
+  /* "Hand Written Small" (Necto Mono 400) */
+  --note-small-size: 18px;
+
+  /* ---------- Spacing (values that repeat in the Framer layout) ---------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 10px;   /* most common gap in Framer */
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;   /* side padding of sections */
+  --space-9: 60px;
+  --space-10: 80px;
+  --space-11: 100px;
+  --space-12: 120px; /* vertical padding of big sections */
+
+  /* ---------- Layout widths ---------- */
+  --width-page-max: 1920px;
+  --width-content: 1000px;
+  --width-narrow: 860px;
+  --width-text: 500px;
+  --width-text-narrow: 380px;
+
+  /* ---------- Corner radii ---------- */
+  --radius-none: 0;
+  --radius-sm: 24px;
+  --radius-md: 30px;  /* 27–34px values in Framer are nested cards; 30px is the middle */
+  --radius-lg: 40px;  /* outer footer card */
+  --radius-pill: 65px;
+
+  /* ---------- Borders ---------- */
+  --border-hairline: 1px solid var(--color-white-19);
+
+  /* ---------- Shadows ---------- */
+  --shadow-small: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+  --shadow-raised: inset 0 3px 4px 0 rgb(255 255 255 / 0.14), 0 11px 30px 0 rgb(43 43 43 / 0.12);
+
+  /* ---------- Motion (Framer appear effects: fade in over 1.2s) ---------- */
+  --ease-standard: cubic-bezier(0.44, 0, 0.56, 1);
+  --duration-appear: 1.2s;
+}
+
+/* Tablet: Framer text presets "medium" (810px+) */
+@media (min-width: 810px) {
+  :root {
+    --h1-size: 100px;
+    --h2-size: 44px;
+  }
+}
+
+/* Desktop: Framer text presets "default" (1200px+) */
+@media (min-width: 1200px) {
+  :root {
+    --h1-size: 120px;
+    --h2-size: 52px;
+  }
+}

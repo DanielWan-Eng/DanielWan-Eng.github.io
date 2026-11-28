@@ -1,0 +1,200 @@
+---
+// TEMPORARY page: shows every design token so it can be compared with Framer.
+// Will be removed (or made dev-only) in Phase 5.
+import FontLinks from '../components/FontLinks.astro';
+import '../styles/global.css';
+
+const colors = [
+  ['--color-white', 'White'],
+  ['--color-white-60', 'White 60% Opacity'],
+  ['--color-white-20', 'White 20% Opacity'],
+  ['--color-white-19', 'Border white 19% (raw)'],
+  ['--color-black', 'Black'],
+  ['--color-black-5', 'Black 5% Opacity'],
+  ['--color-background', 'Background'],
+  ['--color-sticky-note', 'Sticky Notes Default'],
+  ['--color-brown-light', 'Brown Light'],
+  ['--color-card', 'cards'],
+  ['--color-card-solid', 'cards (solid)'],
+  ['--gradient-card', 'Card gradient'],
+];
+
+const spacing = ['--space-1', '--space-2', '--space-3', '--space-4', '--space-5', '--space-6', '--space-7', '--space-8', '--space-9', '--space-10', '--space-11', '--space-12'];
+const radii = ['--radius-sm', '--radius-md', '--radius-lg', '--radius-pill'];
+const shadows = ['--shadow-small', '--shadow-raised'];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Styleguide</title>
+    <FontLinks />
+  </head>
+  <body>
+    <main class="sg">
+      <header class="sg-intro">
+        <h1>Styleguide</h1>
+        <p>Design tokens from the Framer project "Daniel Porfolio". Resize the window to see the type sizes change at 810px and 1200px.</p>
+      </header>
+
+      <section>
+        <h2 class="sg-title">Colors</h2>
+        <div class="swatches">
+          {colors.map(([token, name]) => (
+            <figure class="swatch">
+              <div class="swatch-chip" style={`background: var(${token})`}></div>
+              <figcaption><strong>{name}</strong><code>{token}</code></figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sg-title">Typography</h2>
+        <div class="type-row">
+          <code>h1 · Instrument Serif 400 · 60 / 100 / 120px</code>
+          <h1>Mechatronics Student</h1>
+        </div>
+        <div class="type-row">
+          <code>h2 · Instrument Serif 400 · 40 / 44 / 52px</code>
+          <h2>About Me</h2>
+        </div>
+        <div class="type-row paper">
+          <code>h3 · "Hand Written Medium" · Nanum Gothic Coding 400 · 32px</code>
+          <h3>What services do you offer?</h3>
+        </div>
+        <div class="type-row paper">
+          <code>"Hand Written Small" · Necto Mono 400 · 18px (currently falls back to Nanum Gothic Coding)</code>
+          <p class="note-small">Good to meet you</p>
+        </div>
+        <div class="type-row">
+          <code>Body · DM Sans 500 · 16px · 1.4 · white 60%</code>
+          <p>Beyond work, I have a love for retro tech, digital art, and exploring new creative ideas. Whether it's sketching concepts or gaming on classic consoles, I'm always looking for fresh ways to mix nostalgia with innovation.</p>
+          <p>Second paragraph, to show the 20px paragraph spacing. <a href="#">This is a link</a> (underlines on hover).</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sg-title">Spacing</h2>
+        <div class="spacing">
+          {spacing.map((token) => (
+            <div class="spacing-row">
+              <code>{token}</code>
+              <div class="spacing-bar" style={`width: var(${token})`}></div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sg-title">Radii</h2>
+        <div class="boxes">
+          {radii.map((token) => (
+            <div class="box" style={`border-radius: var(${token})`}><code>{token}</code></div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sg-title">Shadows and borders</h2>
+        <div class="boxes light">
+          {shadows.map((token) => (
+            <div class="box" style={`box-shadow: var(${token})`}><code>{token}</code></div>
+          ))}
+          <div class="box dark-box" style="border: var(--border-hairline)"><code>--border-hairline</code></div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="sg-title">Breakpoints</h2>
+        <ul class="bps">
+          <li class="bp bp-phone">Phone: 0–809px</li>
+          <li class="bp bp-tablet">Tablet: 810px+</li>
+          <li class="bp bp-desktop">Desktop: 1200px+</li>
+          <li class="bp bp-wide">Wide: 1440px+</li>
+          <li class="bp bp-largest">Largest: 1920px+</li>
+        </ul>
+        <p>The highlighted ones are active at your current window width.</p>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  .sg {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-10) var(--space-8);
+    display: grid;
+    gap: var(--space-11);
+  }
+  .sg-intro p { max-width: var(--width-text); margin-top: var(--space-5); }
+  .sg-title { margin-bottom: var(--space-8); }
+  code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+    letter-spacing: 0;
+    color: var(--text-muted);
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--space-6);
+  }
+  .swatch { margin: 0; }
+  .swatch-chip {
+    height: 96px;
+    border-radius: var(--radius-sm);
+    border: var(--border-hairline);
+  }
+  .swatch figcaption { display: grid; gap: var(--space-1); margin-top: var(--space-2); color: var(--text-primary); font-size: 14px; }
+
+  .type-row {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6) 0;
+    border-top: var(--border-hairline);
+  }
+  .type-row.paper {
+    background: var(--color-card-solid);
+    padding: var(--space-6);
+    border-radius: var(--radius-sm);
+    margin: var(--space-2) 0;
+  }
+  .type-row.paper code { color: rgb(0 0 0 / 0.6); }
+  .note-small {
+    font-family: var(--font-note-small);
+    font-size: var(--note-small-size);
+    color: var(--text-on-paper);
+  }
+
+  .spacing { display: grid; gap: var(--space-3); }
+  .spacing-row { display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: var(--space-4); }
+  .spacing-bar { height: 16px; background: var(--color-card-solid); }
+
+  .boxes { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+  .boxes.light { background: rgb(240 240 240); padding: var(--space-8); border-radius: var(--radius-sm); }
+  .box {
+    width: 180px;
+    height: 120px;
+    display: grid;
+    place-items: center;
+    background: var(--color-white-20);
+    border: var(--border-hairline);
+  }
+  .boxes.light .box { background: white; border: none; }
+  .boxes.light .box code { color: rgb(0 0 0 / 0.6); }
+  .boxes.light .dark-box { background: var(--color-background); border: var(--border-hairline); }
+  .boxes.light .dark-box code { color: var(--text-muted); }
+
+  .bps { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .bp { padding: var(--space-2) var(--space-4); border: var(--border-hairline); border-radius: var(--radius-pill); }
+  .bp-phone { background: var(--color-card); color: var(--text-primary); }
+  @media (min-width: 810px) { .bp-phone { background: none; } .bp-tablet { background: var(--color-card); color: var(--text-primary); } }
+  @media (min-width: 1200px) { .bp-tablet { background: none; } .bp-desktop { background: var(--color-card); color: var(--text-primary); } }
+  @media (min-width: 1440px) { .bp-desktop { background: none; } .bp-wide { background: var(--color-card); color: var(--text-primary); } }
+  @media (min-width: 1920px) { .bp-wide { background: none; } .bp-largest { background: var(--color-card); color: var(--text-primary); } }
+</style>
