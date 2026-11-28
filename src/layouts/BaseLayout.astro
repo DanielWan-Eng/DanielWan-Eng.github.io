@@ -1,0 +1,57 @@
+---
+// Shared page shell: <head>, fixed NavBar, page content, Footer.
+// Framer: layout template "Main Layout (Navbar + Footer)".
+import FontLinks from '../components/FontLinks.astro';
+import NavBar from '../components/NavBar.astro';
+import Footer from '../components/Footer.astro';
+import { site } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  /** Page title; the site name is appended automatically. Omit on the home page. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : site.title;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <FontLinks />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <NavBar />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  /* Lets keyboard users jump past the navbar; only visible when focused */
+  .skip-link {
+    position: absolute;
+    left: var(--space-4);
+    top: -100px;
+    z-index: 20;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-white);
+    color: var(--color-black);
+    border-radius: var(--radius-pill);
+  }
+  .skip-link:focus {
+    top: var(--space-4);
+  }
+</style>
