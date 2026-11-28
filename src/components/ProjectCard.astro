@@ -1,7 +1,11 @@
 ---
-// Framer: project cards in the Home "Projects Ticker".
-// A frosted glass panel with an inset rounded image and a paper "label" sticker.
-// Built from the Framer screenshot; the card layers themselves aren't readable in Framer.
+// The project card, used in two places: the Home carousel and the Projects
+// page. Change it here and both update.
+//
+// A glassmorphic panel: frosted, see-through glass (tinted in the project's
+// colour) with a bright edge and a soft sheen, holding the project image
+// and a paper label with the project name.
+// Framer component "Disk": its hover variant widens the label to the image's width.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -11,24 +15,32 @@ interface Props {
   image: ImageMetadata;
   /** Describe the image for screen readers. Defaults to the project title. */
   alt?: string;
-  /** Optional colour wash over the glass (Framer: "Disk Color"), e.g. "rgb(168 44 44 / 0.24)" */
-  tint?: string;
+  /** Optional colour for the glass (Keystatic: Card colour), e.g. "#a82c2c".
+      The card mixes it in at partial strength, so it stays see-through. */
+  tint?: string | null;
+  /** -1 takes the card out of the Tab order (used for the carousel's repeated copies) */
+  tabindex?: number;
 }
 
-const { title, href, image, alt = title, tint } = Astro.props;
+const { title, href, image, alt = title, tint, tabindex } = Astro.props;
 ---
 
-<a class="project-card" href={href} style={tint ? `--card-tint: ${tint}` : undefined}>
+<a class="project-card" href={href} tabindex={tabindex} style={tint ? `--card-tint: ${tint}` : undefined}>
   <div class="project-card-media">
     <Image src={image} alt={alt} widths={[320, 640]} sizes="(min-width: 810px) 314px, 80vw" />
   </div>
   <span class="project-card-label">{title}</span>
 </a>
 
+<script>
+  import '../scripts/card-tilt.ts';
+</script>
+
 <style>
-  /* Values measured from the live Framer site ("Disk" component) */
+  /* ---------- Glass panel ---------- */
   .project-card {
     position: relative;
+    isolation: isolate; /* keeps the sheen layer below the content */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -36,23 +48,54 @@ const { title, href, image, alt = title, tint } = Astro.props;
     gap: 10px;
     width: 100%;
     max-width: 367px;
-    aspect-ratio: 367 / 363;
+    aspect-ratio: 367 / 363; /* Framer "Disk" size */
     padding: 26px;
-    /* Frosted glass in the project's colour (Keystatic: Card colour) */
-    background: var(--card-tint, rgb(255 255 255 / 0.12));
-    border-radius: 7px;
-    backdrop-filter: blur(37px);
-    box-shadow: inset 0 2px 0 0 rgb(255 255 255 / 0.1), 0 10px 30px 0 rgb(0 0 0 / 0.1);
+    border-radius: 16px;
+    /* Layers, top to bottom: a light diagonal wash (brighter top-left), then
+       the project's colour. Both are see-through, so the blurred page shows. */
+    /* The colour picked in Keystatic, mixed in at 40% strength: rich colour,
+       but still see-through. Raise 40% for stronger colour, lower it for
+       fainter. Like Framer, there's no milky white layer (that's what made
+       the colour look washed out): only a faint highlight in the top-left. */
+    --card-wash: color-mix(in srgb, var(--card-tint, rgb(255 255 255 / 0.2)) 40%, transparent);
+    background:
+      linear-gradient(145deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0) 45%),
+      linear-gradient(var(--card-wash), var(--card-wash));
+    /* Frosted glass: blur whatever is behind the card and deepen its colour */
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    /* Glass edge: brighter on the top and left, where light would hit */
+    border: 1px solid rgb(255 255 255 / 0.22);
+    border-top-color: rgb(255 255 255 / 0.45);
+    border-left-color: rgb(255 255 255 / 0.35);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),    /* thin highlight along the top */
+      inset 0 -12px 24px rgb(255 255 255 / 0.04), /* faint glow at the bottom */
+      0 12px 40px rgb(0 0 0 / 0.18);           /* soft shadow under the card */
     color: var(--text-on-paper);
     text-decoration: none;
-    transition: transform 0.4s var(--ease-standard);
+    /* Framer: 0.4s spring with a small bounce */
+    transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
   }
 
-  /* Framer: "Disk with 3D Hover". Framer follows the mouse; this is a fixed
-     3D tilt as a lighter stand-in (no JavaScript). */
+  /* Soft sheen across the top-left corner of the glass */
+  .project-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.1), transparent 55%);
+    pointer-events: none;
+  }
+
+  /* Framer "Disk with 3D Hover" (its "3D Hover" settings: scale 1.05,
+     perspective 500px, tilt up to 3°, effect "evade"). On hover the card
+     grows to 105% and tilts so the side under the cursor dips away.
+     scripts/card-tilt.ts sets --tilt-x/--tilt-y as the cursor moves. */
   .project-card:hover,
   .project-card:focus-visible {
-    transform: perspective(900px) rotateX(4deg) rotateY(-6deg) translateY(-4px);
+    transform: perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.05);
     text-decoration: none;
   }
 
@@ -66,12 +109,14 @@ const { title, href, image, alt = title, tint } = Astro.props;
     }
   }
 
+  /* ---------- Image ---------- */
   .project-card-media {
     width: 100%;
     aspect-ratio: 314 / 242;
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
     background: var(--color-white-20);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25), 0 6px 18px rgb(0 0 0 / 0.15);
   }
 
   .project-card-media :global(img) {
@@ -80,8 +125,23 @@ const { title, href, image, alt = title, tint } = Astro.props;
     object-fit: cover;
   }
 
-  /* Paper sticker label (Framer "Hand Written Medium", 32px) */
+  /* ---------- Name label ----------
+     Paper sticker (Framer "Hand Written Medium", 32px).
+     Framer hover: the label widens from its text to the image's full width
+     (spring, 0.4s, bounce 0.2). `interpolate-size` lets the browser animate
+     between "fit the text" and "100%"; browsers without it just switch. */
+  .project-card {
+    interpolate-size: allow-keywords;
+  }
+
   .project-card-label {
+    width: fit-content;
+    box-sizing: border-box;
+    text-align: center;
+    white-space: nowrap; /* the text never wraps, even mid-animation */
+    /* Shrinking back: smooth, no overshoot (an overshoot would squeeze the
+       box narrower than its text for a moment) */
+    transition: width 0.35s var(--ease-standard);
     padding: 0 10px;
     background: linear-gradient(180deg, rgb(255 252 247 / 0.64) 0%, rgb(224 238 255) 100%);
     border-radius: 5px;
@@ -90,6 +150,19 @@ const { title, href, image, alt = title, tint } = Astro.props;
     line-height: 1.4;
     letter-spacing: -0.02em;
     color: var(--text-on-paper);
+  }
+
+  /* Growing: Framer's springy feel (a small overshoot past the image width) */
+  .project-card:hover .project-card-label,
+  .project-card:focus-visible .project-card-label {
+    width: 100%;
+    transition: width 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card-label {
+      transition: none;
+    }
   }
 
   @media (min-width: 810px) {

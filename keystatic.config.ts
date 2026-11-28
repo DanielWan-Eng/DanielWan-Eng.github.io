@@ -5,6 +5,7 @@
 //   src/assets/...                uploaded images
 // Astro reads the same files through src/content.config.ts.
 import { config, collection, singleton, fields } from '@keystatic/core';
+import { colorField } from './src/keystatic/color-field';
 
 // Images are stored under src/ so Astro can optimise them with <Image />.
 const image = (label: string, directory: string, description?: string, required = false) =>
@@ -60,9 +61,9 @@ export default config({
         link: fields.url({ label: 'Link (optional)', description: 'Repo, demo or write-up. Shows a "View project" button.' }),
         coverImage: image('Card image', 'src/assets/projects', 'Shown on the project cards', true),
         coverAlt: fields.text({ label: 'Card image description (alt text)', validation: { isRequired: true } }),
-        tint: fields.text({
+        tint: colorField({
           label: 'Card colour (optional)',
-          description: 'A CSS colour that tints the glass card, e.g. rgb(168 44 44 / 0.24)',
+          description: 'Tints the glass card on the Home page and the Projects page. Pick any colour; the card keeps it see-through.',
         }),
         gallery: fields.array(
           fields.object({
