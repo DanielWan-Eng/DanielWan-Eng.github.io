@@ -10,7 +10,7 @@ import logo from '../assets/logo-dw.png';
 const site = await getSite();
 ---
 
-<header class="navbar">
+<header class="navbar drop-in">
   <nav class="navbar-inner" aria-label="Main">
     <a class="brand" href="/">
       <!-- Decorative: the name next to it already labels the link -->
@@ -73,11 +73,25 @@ const site = await getSite();
     z-index: -1;
     background: var(--surface-page);
     opacity: var(--nav-dark, 0);
+    transition: opacity 0.25s var(--ease-standard);
   }
 
   /* The dark logo turns light grey as the bar darkens */
   .brand-logo {
     filter: invert(var(--nav-dark, 0));
+    transition: filter 0.25s var(--ease-standard);
+  }
+
+  /* Pointing at the bar (or tabbing into it) darkens it fully, even at
+     the top of the page; it goes back to the scroll-based shade after. */
+  .navbar:hover::before,
+  .navbar:has(:focus-visible)::before {
+    opacity: 1;
+  }
+
+  .navbar:hover .brand-logo,
+  .navbar:has(:focus-visible) .brand-logo {
+    filter: invert(1);
   }
 
   .navbar-inner {
