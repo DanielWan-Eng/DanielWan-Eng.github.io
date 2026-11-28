@@ -37,7 +37,7 @@ const facts = [
 <BaseLayout title={project.shortTitle} description={project.summary} image={project.coverImage}>
   <div class="detail-page grain-bg">
     <div class="detail-layout">
-      <header class="detail-info fade-in">
+      <header class="detail-info slide-in-left">
         <div class="detail-text">
           <h1 class="detail-title">{project.title}</h1>
           <p>{project.summary}</p>
@@ -60,7 +60,7 @@ const facts = [
         )}
       </header>
 
-      <div class="detail-gallery fade-in">
+      <div class="detail-gallery slide-in-up">
         {project.gallery.map((item, i) => (
           <figure class:list={['frame', { 'frame--first': i === 0 }]} style={`--tilt: ${i % 2 === 0 ? 1 : -1}deg`}>
             {i === 0 && <img class="paperclip" src={paperclip.src} alt="" width="49" height="150" />}
@@ -269,6 +269,14 @@ const facts = [
     .frame {
       position: sticky;
       top: 90px;
+    }
+  }
+
+  /* Wide screens (Framer's "big" layout, 1920px and up): 120px all round,
+     so the text sits further in from the left */
+  @media (min-width: 1920px) {
+    .detail-layout {
+      padding: var(--space-12);
     }
   }
 </style>

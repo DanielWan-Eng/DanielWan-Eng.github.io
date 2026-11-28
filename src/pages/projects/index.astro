@@ -9,8 +9,9 @@ import { getProjects } from '../../lib/content';
 
 // One card per file in src/content/projects/ (edit them at /keystatic)
 const projects = await getProjects();
-// Framer uses a Vancouver stock photo here; we reuse the Home sky instead (licensing).
-import background from '../../assets/home/home-background.png';
+// Background from Framer: Vancouver street view toward the North Shore mountains
+// (resized from Framer's 4911×6000 PNG to a 2000px JPEG)
+import background from '../../assets/projects-background.jpg';
 ---
 
 <BaseLayout title="Projects" description="Engineering projects by Daniel Wan: robotics, mechanical design and prototyping.">
@@ -19,20 +20,20 @@ import background from '../../assets/home/home-background.png';
       class="projects-bg"
       src={background}
       alt=""
-      widths={[800, 1440, 2000, 2986]}
+      widths={[800, 1440, 2000]}
       sizes="100vw"
       loading="eager"
     />
 
     <div class="projects-layout">
-      <header class="projects-intro fade-in">
+      <header class="projects-intro slide-in-left">
         <h1>Projects</h1>
         <p>
           A collection of projects I’ve <strong>designed</strong> and <strong>developed</strong>, combining creativity, functionality, and seamless user experience. Each project is crafted with attention to detail and a focus on delivering real impact.
         </p>
       </header>
 
-      <ul class="projects-list fade-in">
+      <ul class="projects-list slide-in-up">
         {projects.map((p) => (
           <li>
             <ProjectCard title={p.data.shortTitle} href={`/projects/${p.id}`} image={p.data.coverImage} alt={p.data.coverAlt} tint={p.data.tint} />
@@ -49,6 +50,10 @@ import background from '../../assets/home/home-background.png';
     /* clip (not hidden) so the sticky intro still works */
     overflow: clip;
     background: var(--surface-page);
+    /* At least as tall as the photo at full width, so the whole image shows,
+       from the dark sky down to street level. More projects can make the
+       page taller; the photo then crops at the sides. */
+    aspect-ratio: 2000 / 2443;
   }
 
   .projects-bg {
@@ -119,7 +124,34 @@ import background from '../../assets/home/home-background.png';
       flex: 1;
       max-width: 800px;
       align-items: flex-end;
-      gap: 60px;
+      gap: 24px;
+    }
+
+    /* Framer: each 367×363 card sits centred in a 400×400 box */
+    .projects-list > li {
+      max-width: none;
+      width: 400px;
+      height: 400px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .projects-list > li > :global(.project-card) {
+      width: 367px;
+    }
+  }
+
+  /* Wide screens (Framer's "big" layout, 1920px and up): more room around
+     the edges, so the intro sits further in from the left and the cards
+     further in from the right */
+  @media (min-width: 1920px) {
+    .projects-layout {
+      padding: 150px 120px 120px;
+    }
+
+    .projects-list {
+      padding-right: 60px;
     }
   }
 </style>

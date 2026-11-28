@@ -106,13 +106,42 @@ img {
   to { opacity: 1; }
 }
 
+/* Page load-in animations from Framer (1s gentle spring, starting after 0.3s):
+   .slide-in-left  fades in while sliding 150px in from the left (page text)
+   .slide-in-up    fades in while rising 400px from below (images, cards)
+   .drop-in        slides down 80px from above the screen (the navbar) */
+.slide-in-left,
+.slide-in-up,
+.drop-in {
+  animation: 1s var(--ease-spring-soft) 0.3s both;
+}
+
+.slide-in-left { animation-name: slide-in-left; }
+.slide-in-up { animation-name: slide-in-up; }
+.drop-in { animation-name: drop-in; }
+
+@keyframes slide-in-left {
+  from { opacity: 0; translate: -150px 0; }
+}
+
+@keyframes slide-in-up {
+  from { opacity: 0; translate: 0 400px; }
+}
+
+@keyframes drop-in {
+  from { translate: 0 -80px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] {
     opacity: 1;
     translate: none;
     transition: none;
   }
-  .fade-in {
+  .fade-in,
+  .slide-in-left,
+  .slide-in-up,
+  .drop-in {
     animation: none;
   }
 }
