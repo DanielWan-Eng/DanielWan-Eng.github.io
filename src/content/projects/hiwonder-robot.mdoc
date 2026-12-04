@@ -1,0 +1,71 @@
+---
+title: 'Hi-Wonder Robot: Reverse Engineering + Digital Twin'
+shortTitle: Hi-Wonder Robot
+date: 2025-12-01
+summary: >-
+  Rebuilding a Hi-Wonder Pi robot in CAD from STEP files, designing a 3D-printed
+  gripper that picks up a chess piece, and linking the physical robot to a live
+  digital twin over MQTT and ROS 2.
+place: MSE 212, Simon Fraser University
+role: Team of three
+skills:
+  - SolidWorks
+  - Reverse Engineering
+  - 3D Printing
+  - FEA
+  - ROS 2 and RViz2
+  - MQTT
+coverImage: /src/assets/projects/hiwonder-robot/cover.png
+coverAlt: >-
+  CAD render of the rebuilt Hi-Wonder robot chassis with one mecanum wheel
+  fitted
+tint: "#c0661f"
+gallery:
+  - image: /src/assets/projects/hiwonder-robot/robot-desk.jpg
+    alt: The Hi-Wonder robot on a workbench next to a wooden chess piece
+  - image: /src/assets/projects/hiwonder-robot/drivetrain.png
+    alt: See-through CAD view of the chassis showing the motor and mecanum wheel
+  - image: /src/assets/projects/hiwonder-robot/mecanum-wheel.png
+    alt: CAD model of a mecanum wheel with its angled rollers
+  - image: /src/assets/projects/hiwonder-robot/chess-revolve.png
+    alt: Chess piece rebuilt by revolving a profile traced from the 3D scan
+  - image: /src/assets/projects/hiwonder-robot/gripper-cad.png
+    alt: CAD view of the custom robot gripper assembly
+  - image: /src/assets/projects/hiwonder-robot/gripper-print.jpg
+    alt: Red 3D-printed gripper finger with its fitted sleeve, held in one hand
+  - image: /src/assets/projects/hiwonder-robot/gripper-fea.png
+    alt: Stress plot of the gripper sleeve, colour-coded from blue (low) to red (high)
+  - image: /src/assets/projects/hiwonder-robot/digital-twin.png
+    alt: Digital twin of the robot and its arm displayed in RViz2
+  - image: /src/assets/projects/hiwonder-robot/data-pipeline.png
+    alt: >-
+      Data pipeline diagram: Raspberry Pi to HiveMQ broker to ROS 2 node to
+      RViz2
+featured: true
+order: 2
+---
+## Overview
+
+For a mechatronic design studio, our team of three took a Hi-Wonder Pi robot from reference files to a working physical and virtual system: rebuilding it in CAD, adding a custom gripper, and mirroring its motion on screen.
+
+## Rebuilding the robot in CAD
+
+We recreated the chassis, standoffs, side panels, motors and mecanum wheels as native SolidWorks parts, using the original STEP files as reference. The flanged panels were modelled with sheet metal tools.
+
+Automated feature recognition failed on much of the imported geometry, so we traced the parts by hand. It took longer, but gave us clean, editable, parametric models.
+
+## From 3D scan to usable model
+
+We first tried to clean up a 3D scan of a chess king into a solid. The mesh had no true circles, was hard to select paths on, and caused fillets to fail. We changed approach: slice the mesh, trace its silhouette with splines and arcs, and revolve that profile.
+
+## Custom gripper
+
+The goal was a 3D-printed sleeve that mounts easily and holds the chess piece without slipping. The final design combined what worked in two earlier concepts and replaced large chamfers with 2 mm fillets to increase contact area. Printed in red PLA, it picked up and moved the king without dropping it.
+
+We also ran stress and displacement simulations on the final sleeve, using ABS material properties.
+
+## Digital twin
+
+We modelled the robot's joints in Fusion 360 and exported it as a URDF file. A Raspberry Pi read the wheel motors and arm servos and published the values through a HiveMQ MQTT broker. A Python node converted them to radians and published joint states to ROS 2, so the model in RViz2 followed the real robot.
+
+There was a slight delay between the two, mainly from routing through a public broker and converting the data to and from JSON.
