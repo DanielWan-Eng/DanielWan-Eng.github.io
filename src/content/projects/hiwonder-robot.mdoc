@@ -29,10 +29,10 @@ gallery:
     alt: CAD model of a mecanum wheel with its angled rollers
   - image: /src/assets/projects/hiwonder-robot/chess-revolve.png
     alt: Chess piece rebuilt by revolving a profile traced from the 3D scan
-  - image: /src/assets/projects/hiwonder-robot/gripper-cad.png
-    alt: CAD view of the custom robot gripper assembly
-  - image: /src/assets/projects/hiwonder-robot/gripper-demo.webp
-    alt: Animation of a black custom gripper moving a small green object on a lab bench
+  - image: /src/assets/projects/hiwonder-robot/gripper-evolution.png
+    alt: >-
+      Gripper design evolution: concept 1 with teeth and concept 2 with a wider,
+      chamfered sleeve lead to the final concept 3 with rounded edges
   - image: /src/assets/projects/hiwonder-robot/gripper-print.jpg
     alt: Red 3D-printed gripper finger with its fitted sleeve, held in one hand
   - image: /src/assets/projects/hiwonder-robot/gripper-fea.png
@@ -65,9 +65,6 @@ We first tried to clean up a 3D scan of a chess king into a solid. The mesh had 
 The goal was a 3D-printed sleeve that mounts easily and holds the chess piece without slipping. The final design combined what worked in two earlier concepts and replaced large chamfers with 2 mm fillets to increase contact area. Printed in red PLA, it picked up and moved the king without dropping it.
 
 We also ran stress and displacement simulations on the final sleeve, using ABS material properties.
-
-We went further with a custom gripper of our own: a gear-and-rack design driven by two 9g servo motors, with its main chassis 3D-printed in high-infill PLA.
-
 ## Digital twin
 
 We modelled the robot's joints in Fusion 360 and exported it as a URDF file. A Raspberry Pi read the wheel motors and arm servos and published the values through a HiveMQ MQTT broker. A Python node converted them to radians and published joint states to ROS 2, so the model in RViz2 followed the real robot.
