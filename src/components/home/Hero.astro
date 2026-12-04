@@ -1,17 +1,17 @@
 ---
-// Home "Hero Section": big title on the left, name + intro on the right
+// Home "Hero Section": big name on the left, title + intro on the right
 // with a thin grey line underneath. Fades in on load.
-// Text comes from Keystatic: Home page (title, intro) and Site settings (name).
+// Text comes from Keystatic: Site settings (name) and Home page (title, intro).
 import { getHome, getSite, withItalics } from '../../lib/content';
 
 const [home, site] = await Promise.all([getHome(), getSite()]);
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <h1 id="hero-title" class="hero-title fade-in">{home.heroTitle}</h1>
+  <h1 id="hero-title" class="hero-title fade-in">{site.name}</h1>
 
   <div class="hero-intro">
-    <h2 class="hero-name fade-in">{site.name}</h2>
+    <h2 class="hero-role fade-in">{home.heroTitle}</h2>
     {home.heroIntro && <p class="hero-text fade-in" set:html={withItalics(home.heroIntro)} />}
     <span class="hero-line fade-in" aria-hidden="true"></span>
   </div>
@@ -41,7 +41,7 @@ const [home, site] = await Promise.all([getHome(), getSite()]);
     text-align: right;
   }
 
-  .hero-name {
+  .hero-role {
     width: 100%;
   }
 
