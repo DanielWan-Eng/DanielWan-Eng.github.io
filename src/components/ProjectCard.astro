@@ -60,17 +60,14 @@ const { title, href, image, alt = title, tint, skills = [], year, tabindex } = A
     border-radius: 6px;
     color: var(--color-white);
     text-decoration: none;
-    /* Frosted glass, matching the Framer card: the colour picked in Keystatic
-       at 24% over a heavy blur, so the page behind shows through as soft
-       colour. A faint dark layer underneath keeps white text readable when
-       the card sits over bright clouds. */
-    background:
-      linear-gradient(color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent),
-                      color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent)),
-      rgb(20 20 30 / 0.14);
+    /* Frosted glass, copied from the Framer card: the colour picked in
+       Keystatic at 24% over a 37px blur, so the page behind shows through
+       as soft colour, plus a faint white line along the top edge for gloss.
+       (Nothing darker underneath: that greyed the colour out.) */
+    background: color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent);
     -webkit-backdrop-filter: blur(37px);
     backdrop-filter: blur(37px);
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 10px 30px rgb(0 0 0 / 0.12);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 10px 30px rgb(0 0 0 / 0.1);
     /* Framer: 0.4s spring with a small bounce */
     transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1), box-shadow 0.4s;
   }
@@ -80,7 +77,7 @@ const { title, href, image, alt = title, tint, skills = [], year, tabindex } = A
   .project-card:hover,
   .project-card:focus-visible {
     transform: perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.04);
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 18px 40px rgb(0 0 0 / 0.22);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 18px 40px rgb(0 0 0 / 0.2);
     text-decoration: none;
   }
 
