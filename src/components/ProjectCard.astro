@@ -4,9 +4,9 @@
 //
 // A "case file" made of glass: a folder tab with the file number and year,
 // then a frosted, see-through panel (tinted in the project's colour) holding
-// a clipped photo, the project name, a short description, skills and an
-// "Open file" button. Hovering tilts the card, straightens the photo and
-// sweeps a reflection across the glass.
+// a clipped photo, the project name on a paper label, a short description,
+// skills and an "Open file" button. Hovering tilts the card, straightens the
+// photo and brightens the glass edges.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import paperclip from '../assets/paperclip.svg';
@@ -83,15 +83,16 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
   /* ---------- Glass: shared by the tab and the panel ---------- */
   .project-card-tab,
   .project-card-glass {
-    /* The colour picked in Keystatic at 40% strength, so it stays see-through.
-       No milky or dark layer on top: that is what hides the glass. */
-    --card-wash: color-mix(in srgb, var(--card-tint, rgb(255 255 255 / 0.2)) 40%, transparent);
+    /* The colour picked in Keystatic at 84% strength: strong enough to look
+       the same over the Home sky and the Projects street photo, while the
+       blurred page still shows through. */
+    --card-wash: color-mix(in srgb, var(--card-tint, #a82c2c) 84%, transparent);
     background:
-      linear-gradient(145deg, rgb(255 255 255 / 0.18) 0%, rgb(255 255 255 / 0.02) 42%, rgb(255 255 255 / 0.08) 100%),
+      linear-gradient(145deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 45%),
       linear-gradient(var(--card-wash), var(--card-wash));
     /* Frosted glass: blur whatever is behind and deepen its colour */
-    -webkit-backdrop-filter: blur(24px) saturate(190%);
-    backdrop-filter: blur(24px) saturate(190%);
+    -webkit-backdrop-filter: blur(24px) saturate(130%);
+    backdrop-filter: blur(24px) saturate(130%);
     /* Glass edge: brightest on the top and left, where light would hit */
     border: 1px solid rgb(255 255 255 / 0.26);
     border-top-color: rgb(255 255 255 / 0.6);
@@ -114,54 +115,33 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
 
   /* ---------- Panel ---------- */
   .project-card-glass {
-    position: relative;
-    isolation: isolate; /* keeps the reflection layer below the content */
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 22px 20px 18px;
+    gap: 8px;
+    padding: 18px 18px 14px;
     border-radius: 18px;
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.45),       /* thin highlight along the top */
-      inset 0 0 28px rgb(255 255 255 / 0.09),      /* light caught inside the glass */
+      inset 0 0 28px rgb(255 255 255 / 0.07),      /* light caught inside the glass */
       0 12px 40px rgb(0 0 0 / 0.18);               /* soft shadow under the card */
     transition: box-shadow 0.3s, border-color 0.3s;
   }
 
-  /* Reflection: a soft diagonal band of light that sweeps across on hover */
-  .project-card-glass::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background:
-      linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.22) 50%, transparent 62%) 120% 0 / 260% 100% no-repeat,
-      radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.16), transparent 55%);
-    pointer-events: none;
-    transition: background-position 0.7s var(--ease-standard);
-  }
-
-  .project-card:hover .project-card-glass::before,
-  .project-card:focus-visible .project-card-glass::before {
-    background-position: -20% 0, 0 0;
-  }
-
   .project-card:hover .project-card-glass,
   .project-card:focus-visible .project-card-glass {
-    border-color: rgb(255 255 255 / 0.55);
-    border-top-color: rgb(255 255 255 / 0.85);
+    border-color: rgb(255 255 255 / 0.5);
+    border-top-color: rgb(255 255 255 / 0.75);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.65),
-      inset 0 0 36px rgb(255 255 255 / 0.16),
-      0 20px 50px rgb(0 0 0 / 0.26);
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      inset 0 0 28px rgb(255 255 255 / 0.1),
+      0 20px 50px rgb(0 0 0 / 0.28);
   }
 
   /* ---------- Clipped photo ---------- */
   .project-card-photo {
     position: relative;
-    margin: 0 4px 8px;
+    margin: 0 4px 6px;
     padding: 6px;
     border-radius: 4px;
     background: rgb(255 255 255 / 0.9);
@@ -185,7 +165,7 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
   }
 
   .project-card-media {
-    aspect-ratio: 314 / 220;
+    aspect-ratio: 314 / 190;
     overflow: hidden;
     background: var(--color-white);
   }
@@ -197,15 +177,22 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
   }
 
   /* ---------- Text ---------- */
-  .project-card-title,
-  .project-card-text {
+  /* The name: dark ink on a paper label, so it stands apart from the rest */
+  .project-card-title {
+    align-self: flex-start;
     margin: 0;
-    text-shadow: 0 1px 8px rgb(0 0 0 / 0.45); /* readable over bright clouds */
+    padding: 0 10px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, rgb(255 252 247 / 0.92), rgb(224 238 255));
+    color: var(--text-on-paper);
+    font-size: 21px;
+    font-weight: 700;
   }
 
-  .project-card-title {
-    color: var(--color-white);
-    font-size: 24px;
+  .project-card-text,
+  .project-card-skills {
+    margin: 0;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.4); /* readable over bright clouds */
   }
 
   .project-card-text {
@@ -215,40 +202,40 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
     line-clamp: 2;
     overflow: hidden;
     color: rgb(255 255 255 / 0.94);
-    font-size: 15px;
+    font-size: 13px;
   }
 
+  /* Skills: one quiet line of small type, separated by dots */
   .project-card-skills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
     padding: 0;
     list-style: none;
+    color: rgb(255 255 255 / 0.75);
+    font-family: var(--font-note-small);
+    font-size: 10.5px;
+    letter-spacing: 0;
+    line-height: 1.6;
   }
 
   .project-card-skills li {
-    padding: 3px 10px;
-    border: 1px solid rgb(255 255 255 / 0.38);
-    border-radius: var(--radius-pill);
-    background: rgb(255 255 255 / 0.12);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
-    font-size: 12px;
-    text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+    display: inline;
+  }
+
+  .project-card-skills li:not(:last-child)::after {
+    content: ' · ';
   }
 
   /* ---------- "Open file" button: a slip of frosted paper ---------- */
   .project-card-open {
     align-self: flex-end;
     margin-top: auto; /* keeps the button at the bottom when cards share a height */
-    padding: 6px 16px;
+    padding: 3px 12px;
     border: 1px solid rgb(255 255 255 / 0.9);
     border-radius: 8px;
     background: linear-gradient(180deg, rgb(255 252 247 / 0.78), rgb(224 238 255 / 0.9));
     box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
     color: var(--text-on-paper);
     font-family: var(--font-note);
-    font-size: 18px;
+    font-size: 15px;
     rotate: -1deg;
     transition: rotate 0.3s var(--ease-standard);
   }
@@ -271,7 +258,6 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
   @media (prefers-reduced-motion: reduce) {
     .project-card,
     .project-card-glass,
-    .project-card-glass::before,
     .project-card-photo,
     .project-card-open,
     .project-card-arrow {
