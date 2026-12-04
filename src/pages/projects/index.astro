@@ -21,7 +21,7 @@ import background from '../../assets/projects-background.jpg';
       src={background}
       alt=""
       widths={[800, 1440, 2000]}
-      sizes="100vw"
+      sizes="(min-width: 1200px) 100vw, 200vw"
       loading="eager"
     />
 
@@ -50,17 +50,20 @@ import background from '../../assets/projects-background.jpg';
     /* clip (not hidden) so the sticky intro still works */
     overflow: clip;
     background: var(--surface-page);
-    /* At least as tall as the photo at full width, so the whole image shows,
-       from the dark sky down to street level. More projects can make the
-       page taller; the photo then crops at the sides. */
-    aspect-ratio: 2000 / 2443;
   }
 
+  /* Phone and tablet: the photo is one screen tall and stays put while the
+     cards scroll over it. (Stretching it down the whole page zoomed it in so
+     far that only blurry sky was visible.) The negative margin lets the
+     content start at the top, over the photo. */
   .projects-bg {
-    position: absolute;
-    inset: 0;
+    position: sticky;
+    top: 0;
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    height: 100lvh; /* stays full when a phone's address bar hides */
+    margin-bottom: -100vh;
+    margin-bottom: -100lvh;
     max-width: none;
     object-fit: cover;
     object-position: center top;
@@ -106,6 +109,20 @@ import background from '../../assets/projects-background.jpg';
 
   /* Desktop: intro pinned on the left, cards on the right */
   @media (min-width: 1200px) {
+    /* At least as tall as the photo at full width, so the whole image shows,
+       from the dark sky down to street level. More projects can make the
+       page taller; the photo then crops at the sides. */
+    .projects-page {
+      aspect-ratio: 2000 / 2443;
+    }
+
+    .projects-bg {
+      position: absolute;
+      inset: 0;
+      height: 100%;
+      margin: 0;
+    }
+
     .projects-layout {
       flex-direction: row;
       align-items: flex-start;
