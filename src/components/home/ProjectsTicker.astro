@@ -17,9 +17,9 @@ interface Props {
 
 const { projects } = Astro.props;
 
-// Each card box + gap is 424px. Repeat the projects until one set is at
+// Each card box + gap is 354px. Repeat the projects until one set is at
 // least 2000px, so the row never runs out on wide screens.
-const CARD_STEP = 424;
+const CARD_STEP = 354;
 const repeats = Math.max(1, Math.ceil(2000 / (Math.max(projects.length, 1) * CARD_STEP)));
 const set = Array.from({ length: repeats }, () => projects).flat();
 const strip = [...set, ...set]; // two identical halves for the seamless loop
@@ -72,7 +72,7 @@ const duration = `${(set.length * CARD_STEP) / 50}s`;
   }
 
   .ticker-track > li {
-    width: 335px; /* Framer phone card size */
+    width: 290px; /* phone card size */
     flex-shrink: 0;
     display: flex; /* every card stretches to the tallest one */
     justify-content: center;
@@ -89,15 +89,15 @@ const duration = `${(set.length * CARD_STEP) / 50}s`;
     to { transform: translateX(calc(-50% - 12px)); }
   }
 
-  /* Tablet and up: the same card width as the Projects page (Framer: each
-     367px card centred in a 400px box) */
+  /* Tablet and up: the same card width as the Projects page (each 300px
+     card centred in a 330px box, with room to grow on hover) */
   @media (min-width: 810px) {
     .ticker-track > li {
-      width: 400px;
+      width: 330px;
     }
 
     .ticker-track > li > :global(.project-card) {
-      width: 367px;
+      width: 300px;
     }
   }
 

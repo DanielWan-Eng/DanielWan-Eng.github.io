@@ -2,11 +2,12 @@
 // The project card, used in two places: the Home carousel and the Projects
 // page. Change it here and both update.
 //
-// A "case file" made of glass: a folder tab with the file number and year,
-// then a frosted, see-through panel (tinted in the project's colour). The
-// photo runs edge to edge across the top and fills most of the card; under it
-// sit the project name on a paper label and, smaller, a short description,
-// skills and an "Open file" button. Hovering tilts the card.
+// "Gallery" design, based on the Framer card: a see-through glass panel
+// (tinted in the project's colour) with the photo edge to edge across the
+// top, filling most of the card. Under it: the project name, big, in the
+// heading serif; the skills in small type; and a "year ——— →" line that
+// brightens on hover so the card reads as clickable. Hovering also lifts and
+// tilts the card.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 
@@ -19,38 +20,29 @@ interface Props {
   /** Optional colour for the glass (Keystatic: Card colour), e.g. "#a82c2c".
       The card mixes it in at partial strength, so it stays see-through. */
   tint?: string | null;
-  /** A line or two about the project (cut off after two lines) */
-  text: string;
   /** Skill tags; the first three are shown */
   skills?: string[];
-  /** Position in the project list, shown on the folder tab as "No. 01" */
-  number: number;
   year: number;
   /** -1 takes the card out of the Tab order (used for the carousel's repeated copies) */
   tabindex?: number;
 }
 
-const { title, href, image, alt = title, tint, text, skills = [], number, year, tabindex } = Astro.props;
+const { title, href, image, alt = title, tint, skills = [], year, tabindex } = Astro.props;
 ---
 
 <a class="project-card" href={href} tabindex={tabindex} style={tint ? `--card-tint: ${tint}` : undefined}>
-  <span class="project-card-tab">No. {String(number).padStart(2, '0')} · {year}</span>
+  <div class="project-card-media">
+    <Image src={image} alt={alt} widths={[320, 640]} sizes="(min-width: 810px) 300px, 80vw" />
+  </div>
 
-  <div class="project-card-glass">
-    <div class="project-card-photo">
-      <div class="project-card-media">
-        <Image src={image} alt={alt} widths={[320, 640]} sizes="(min-width: 810px) 314px, 80vw" />
-      </div>
-    </div>
-
+  <div class="project-card-body">
     <h3 class="project-card-title">{title}</h3>
-    <p class="project-card-text">{text}</p>
-    {skills.length > 0 && (
-      <ul class="project-card-skills">
-        {skills.slice(0, 3).map((skill) => <li>{skill}</li>)}
-      </ul>
-    )}
-    <span class="project-card-open">Open file <span class="project-card-arrow" aria-hidden="true">→</span></span>
+    {skills.length > 0 && <p class="project-card-skills">{skills.slice(0, 3).join(' · ')}</p>}
+    <span class="project-card-cta">
+      {year}
+      <span class="project-card-line" aria-hidden="true"></span>
+      <span class="project-card-arrow" aria-hidden="true">→</span>
+    </span>
   </div>
 </a>
 
@@ -63,149 +55,93 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
     display: flex;
     flex-direction: column;
     width: 100%;
-    max-width: 367px;
+    max-width: 300px;
+    overflow: hidden; /* clips the photo to the rounded corners */
+    border-radius: 6px;
     color: var(--color-white);
     text-decoration: none;
+    /* Frosted glass, matching the Framer card: the colour picked in Keystatic
+       at 24% over a heavy blur, so the page behind shows through as soft
+       colour. A faint dark layer underneath keeps white text readable when
+       the card sits over bright clouds. */
+    background:
+      linear-gradient(color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent),
+                      color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent)),
+      rgb(20 20 30 / 0.14);
+    -webkit-backdrop-filter: blur(37px);
+    backdrop-filter: blur(37px);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 10px 30px rgb(0 0 0 / 0.12);
     /* Framer: 0.4s spring with a small bounce */
-    transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
+    transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1), box-shadow 0.4s;
   }
 
-  /* Framer "3D Hover": grow to 105% and tilt so the side under the cursor
+  /* Framer "3D Hover": grow a little and tilt so the side under the cursor
      dips away. scripts/card-tilt.ts sets --tilt-x/--tilt-y. */
   .project-card:hover,
   .project-card:focus-visible {
-    transform: perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.05);
+    transform: perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.04);
+    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 18px 40px rgb(0 0 0 / 0.22);
     text-decoration: none;
   }
 
-  /* ---------- Glass: shared by the tab and the panel ---------- */
-  .project-card-tab,
-  .project-card-glass {
-    /* Frosted glass, matching the Framer card: the colour picked in
-       Keystatic at 24% over a heavy 37px blur, so the page behind shows
-       through as soft colour. No border, like Framer. */
-    --card-wash: color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent);
-    background: var(--card-wash);
-    -webkit-backdrop-filter: blur(37px);
-    backdrop-filter: blur(37px);
-  }
-
-  /* ---------- Folder tab ---------- */
-  .project-card-tab {
-    align-self: flex-start;
-    margin-left: 22px;
-    padding: 7px 18px 5px;
-    border-radius: 7px 7px 0 0;
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1);
-    font-family: var(--font-note-small);
-    font-size: 13px;
-    letter-spacing: 0;
-    text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
-  }
-
-  /* ---------- Panel ---------- */
-  .project-card-glass {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 0 12px 10px; /* no top padding: the photo meets the card's edges */
-    overflow: hidden;     /* clips the photo to the rounded corners */
-    border-radius: 7px;
-    /* Framer: faint highlight along the top, soft shadow underneath */
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 10px 30px rgb(0 0 0 / 0.1);
-  }
-
   /* ---------- Photo: edge to edge, most of the card ---------- */
-  .project-card-photo {
-    margin: 0 -12px 8px; /* cancel the panel's side padding */
-  }
-
   .project-card-media {
-    aspect-ratio: 314 / 230;
-    overflow: hidden;
+    aspect-ratio: 4 / 3.4;
     background: var(--color-white);
   }
 
   .project-card-media :global(img) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
   /* ---------- Text ---------- */
-  /* The name: dark ink on a paper label, so it stands apart from the rest */
+  .project-card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 14px 12px;
+    /* soft shadow behind all the white text, for bright backgrounds */
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 10px rgb(0 0 0 / 0.3);
+  }
+
+  /* The name: the main text, in the heading serif */
   .project-card-title {
-    align-self: flex-start;
     margin: 0;
-    padding: 2px 10px;
-    border-radius: 5px;
-    line-height: 1.25;
-    background: linear-gradient(180deg, rgb(255 252 247 / 0.92), rgb(224 238 255));
-    color: var(--text-on-paper);
-    /* DM Sans semibold: the global h3 font (Nanum Gothic Coding) has no real
-       bold, so its faked bold squeezed the letters together */
-    font-family: var(--font-body);
-    font-size: 23px; /* the main text; everything below is smaller */
-    font-weight: 600;
+    color: var(--color-white);
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.05;
     letter-spacing: 0.005em;
   }
 
-  .project-card-text,
   .project-card-skills {
-    margin: 0;
-    text-shadow: 0 1px 6px rgb(0 0 0 / 0.4); /* readable over bright clouds */
-  }
-
-  .project-card-text {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    color: rgb(255 255 255 / 0.85);
-    font-size: 11.5px;
+    margin: 5px 0 0;
+    color: rgb(255 255 255 / 0.88);
+    font-size: 11px;
     line-height: 1.4;
   }
 
-  /* Skills: one quiet line of small type, separated by dots */
-  .project-card-skills {
-    padding: 0;
-    list-style: none;
-    color: rgb(255 255 255 / 0.7);
+  /* "2026 ———— →": the line and arrow brighten and move on hover */
+  .project-card-cta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto; /* stays at the bottom when cards share a height */
+    padding-top: 10px;
+    color: rgb(255 255 255 / 0.9);
     font-family: var(--font-note-small);
-    font-size: 9.5px;
-    letter-spacing: 0;
-    line-height: 1.6;
+    font-size: 11px;
   }
 
-  .project-card-skills li {
-    display: inline;
-  }
-
-  .project-card-skills li:not(:last-child)::after {
-    content: ' · ';
-  }
-
-  /* ---------- "Open file" button: a slip of frosted paper ---------- */
-  .project-card-open {
-    align-self: flex-end;
-    margin-top: auto; /* keeps the button at the bottom when cards share a height */
-    padding: 2px 9px;
-    border: 1px solid rgb(255 255 255 / 0.9);
-    border-radius: 8px;
-    background: linear-gradient(180deg, rgb(255 252 247 / 0.78), rgb(224 238 255 / 0.9));
-    box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
-    color: var(--text-on-paper);
-    font-family: var(--font-note);
-    font-size: 12px;
-    rotate: -1deg;
-    transition: rotate 0.3s var(--ease-standard);
-  }
-
-  .project-card:hover .project-card-open,
-  .project-card:focus-visible .project-card-open {
-    rotate: 0deg;
+  .project-card-line {
+    flex: 1;
+    height: 1px;
+    background: rgb(255 255 255 / 0.45);
+    transition: background 0.25s var(--ease-standard);
   }
 
   .project-card-arrow {
@@ -213,14 +149,19 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
     transition: translate 0.25s var(--ease-standard);
   }
 
+  .project-card:hover .project-card-line,
+  .project-card:focus-visible .project-card-line {
+    background: rgb(255 255 255 / 0.95);
+  }
+
   .project-card:hover .project-card-arrow,
   .project-card:focus-visible .project-card-arrow {
-    translate: 5px 0;
+    translate: 4px 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .project-card,
-    .project-card-open,
+    .project-card-line,
     .project-card-arrow {
       transition: none;
     }
