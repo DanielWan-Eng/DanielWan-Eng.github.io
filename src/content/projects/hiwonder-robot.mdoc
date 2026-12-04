@@ -21,22 +21,24 @@ coverAlt: >-
   fitted
 tint: "#c0661f"
 gallery:
-  - image: /src/assets/projects/hiwonder-robot/robot-desk.jpg
-    alt: The Hi-Wonder robot on a workbench next to a wooden chess piece
-  - image: /src/assets/projects/hiwonder-robot/drivetrain.png
-    alt: See-through CAD view of the chassis showing the motor and mecanum wheel
+  - image: /src/assets/projects/hiwonder-robot/robot-pickup.webp
+    alt: Animation of the Hi-Wonder robot picking up a wooden chess piece
+  - image: /src/assets/projects/hiwonder-robot/assembly-mates.webp
+    alt: Animated see-through CAD view of the chassis assembly with parts highlighted in turn
   - image: /src/assets/projects/hiwonder-robot/mecanum-wheel.png
     alt: CAD model of a mecanum wheel with its angled rollers
   - image: /src/assets/projects/hiwonder-robot/chess-revolve.png
     alt: Chess piece rebuilt by revolving a profile traced from the 3D scan
   - image: /src/assets/projects/hiwonder-robot/gripper-cad.png
     alt: CAD view of the custom robot gripper assembly
+  - image: /src/assets/projects/hiwonder-robot/gripper-demo.webp
+    alt: Animation of a black custom gripper moving a small green object on a lab bench
   - image: /src/assets/projects/hiwonder-robot/gripper-print.jpg
     alt: Red 3D-printed gripper finger with its fitted sleeve, held in one hand
   - image: /src/assets/projects/hiwonder-robot/gripper-fea.png
     alt: Stress plot of the gripper sleeve, colour-coded from blue (low) to red (high)
-  - image: /src/assets/projects/hiwonder-robot/digital-twin.png
-    alt: Digital twin of the robot and its arm displayed in RViz2
+  - image: /src/assets/projects/hiwonder-robot/digital-twin-live.webp
+    alt: Animation of the digital twin moving its arm and gripper in RViz2
   - image: /src/assets/projects/hiwonder-robot/data-pipeline.png
     alt: >-
       Data pipeline diagram: Raspberry Pi to HiveMQ broker to ROS 2 node to
@@ -63,6 +65,8 @@ We first tried to clean up a 3D scan of a chess king into a solid. The mesh had 
 The goal was a 3D-printed sleeve that mounts easily and holds the chess piece without slipping. The final design combined what worked in two earlier concepts and replaced large chamfers with 2 mm fillets to increase contact area. Printed in red PLA, it picked up and moved the king without dropping it.
 
 We also ran stress and displacement simulations on the final sleeve, using ABS material properties.
+
+We went further with a custom gripper of our own: a gear-and-rack design driven by two 9g servo motors, with its main chassis 3D-printed in high-infill PLA.
 
 ## Digital twin
 
