@@ -5,8 +5,8 @@
 // A "case file" made of glass: a folder tab with the file number and year,
 // then a frosted, see-through panel (tinted in the project's colour) holding
 // a clipped photo, the project name on a paper label, a short description,
-// skills and an "Open file" button. Hovering tilts the card, straightens the
-// photo and brightens the glass edges.
+// skills and an "Open file" button. Hovering tilts the card and straightens
+// the photo.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import paperclip from '../assets/paperclip.svg';
@@ -83,16 +83,15 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
   /* ---------- Glass: shared by the tab and the panel ---------- */
   .project-card-tab,
   .project-card-glass {
-    /* The colour picked in Keystatic at 84% strength: strong enough to look
-       the same over the Home sky and the Projects street photo, while the
-       blurred page still shows through. */
-    --card-wash: color-mix(in srgb, var(--card-tint, #a82c2c) 84%, transparent);
-    background:
-      linear-gradient(145deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 45%),
-      linear-gradient(var(--card-wash), var(--card-wash));
-    /* Frosted glass: blur whatever is behind and deepen its colour */
-    -webkit-backdrop-filter: blur(24px) saturate(130%);
-    backdrop-filter: blur(24px) saturate(130%);
+    /* Frosted glass. The blurred page behind is turned grey first, then
+       washed with the colour picked in Keystatic at 68%. Without the grey
+       step the blue sky mixes in and turns red into maroon and orange into
+       brown; with it the card keeps its true colour on Home and Projects
+       while the clouds still show through. */
+    --card-wash: color-mix(in srgb, var(--card-tint, #a82c2c) 68%, transparent);
+    background: var(--card-wash);
+    -webkit-backdrop-filter: blur(16px) grayscale(1);
+    backdrop-filter: blur(16px) grayscale(1);
     /* Glass edge: brightest on the top and left, where light would hit */
     border: 1px solid rgb(255 255 255 / 0.26);
     border-top-color: rgb(255 255 255 / 0.6);
@@ -122,20 +121,8 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
     padding: 18px 18px 14px;
     border-radius: 18px;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.45),       /* thin highlight along the top */
-      inset 0 0 28px rgb(255 255 255 / 0.07),      /* light caught inside the glass */
-      0 12px 40px rgb(0 0 0 / 0.18);               /* soft shadow under the card */
-    transition: box-shadow 0.3s, border-color 0.3s;
-  }
-
-  .project-card:hover .project-card-glass,
-  .project-card:focus-visible .project-card-glass {
-    border-color: rgb(255 255 255 / 0.5);
-    border-top-color: rgb(255 255 255 / 0.75);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.55),
-      inset 0 0 28px rgb(255 255 255 / 0.1),
-      0 20px 50px rgb(0 0 0 / 0.28);
+      inset 0 1px 0 rgb(255 255 255 / 0.35),       /* thin highlight along the top */
+      0 12px 40px rgb(0 0 0 / 0.15);               /* soft shadow under the card */
   }
 
   /* ---------- Clipped photo ---------- */
@@ -165,7 +152,7 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
   }
 
   .project-card-media {
-    aspect-ratio: 314 / 190;
+    aspect-ratio: 314 / 168;
     overflow: hidden;
     background: var(--color-white);
   }
@@ -257,7 +244,6 @@ const { title, href, image, alt = title, tint, text, skills = [], number, year, 
 
   @media (prefers-reduced-motion: reduce) {
     .project-card,
-    .project-card-glass,
     .project-card-photo,
     .project-card-open,
     .project-card-arrow {
