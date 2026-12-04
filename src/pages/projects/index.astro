@@ -141,19 +141,27 @@ import background from '../../assets/projects-background.jpg';
       flex: 1;
       max-width: 800px;
       align-items: flex-end;
-      gap: 48px;
+      gap: 61px;          /* Framer: 61px between cards */
+      padding-top: 20px;  /* Framer: first card starts 140px from the top */
     }
 
-    /* Each 300px card sits centred in a 330px box */
+    /* Framer size on desktop: each 367px card centred in a 400px box
+       (the Home carousel keeps the smaller 300px card) */
     .projects-list > li {
       max-width: none;
-      width: 330px;
+      width: 400px;
       display: flex;
       justify-content: center;
     }
 
     .projects-list > li > :global(.project-card) {
-      width: 300px;
+      width: 367px;
+      max-width: none;
+    }
+
+    /* A slightly wider photo so the card is Framer's 363px tall */
+    .projects-list :global(.project-card-media) {
+      aspect-ratio: 367 / 262;
     }
   }
 
