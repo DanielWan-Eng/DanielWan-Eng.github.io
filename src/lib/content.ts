@@ -28,6 +28,22 @@ export async function getProjects() {
   });
 }
 
+/** What a ProjectCard shows, for every project, numbered in list order. */
+export async function getProjectCards() {
+  return (await getProjects()).map((p, i) => ({
+    featured: p.data.featured,
+    title: p.data.shortTitle,
+    href: `/projects/${p.id}`,
+    image: p.data.coverImage,
+    alt: p.data.coverAlt,
+    tint: p.data.tint,
+    text: p.data.cardText ?? p.data.summary,
+    skills: p.data.skills,
+    number: i + 1,
+    year: p.data.date.getUTCFullYear(), // UTC: dates are stored as midnight UTC
+  }));
+}
+
 /**
  * Turn *words between asterisks* into italics, for plain-text fields like the
  * Home intro. Everything else is escaped, so it's safe to use with set:html.

@@ -9,18 +9,10 @@
 // only the first copy of each project is read out by screen readers and
 // reachable with Tab, so nobody hears the same project several times.
 import ProjectCard from '../ProjectCard.astro';
-import type { ImageMetadata } from 'astro';
-
-interface Project {
-  title: string;
-  href: string;
-  image: ImageMetadata;
-  alt?: string;
-  tint?: string;
-}
+import type { getProjectCards } from '../../lib/content';
 
 interface Props {
-  projects: Project[];
+  projects: Awaited<ReturnType<typeof getProjectCards>>;
 }
 
 const { projects } = Astro.props;
@@ -64,7 +56,7 @@ const duration = `${(set.length * CARD_STEP) / 50}s`;
   .ticker {
     width: 100%;
     overflow: hidden;
-    padding: var(--space-3) 0;
+    padding: var(--space-5) 0; /* room for the cards to grow on hover */
     /* No fade mask on the edges (Framer has a faint one): a mask here would
        stop the cards' glass blur from seeing the page behind them. */
   }
@@ -82,6 +74,8 @@ const duration = `${(set.length * CARD_STEP) / 50}s`;
   .ticker-track > li {
     width: 335px; /* Framer phone card size */
     flex-shrink: 0;
+    display: flex; /* every card stretches to the tallest one */
+    justify-content: center;
   }
 
   /* Framer hover factor 0: the row stops while the mouse is over it */
@@ -95,19 +89,11 @@ const duration = `${(set.length * CARD_STEP) / 50}s`;
     to { transform: translateX(calc(-50% - 12px)); }
   }
 
-  /* Tablet and up: the same card boxes as the Projects page (Framer: each
-     367×363 card centred in a 400×400 box, in a 422px tall row) */
+  /* Tablet and up: the same card width as the Projects page (Framer: each
+     367px card centred in a 400px box) */
   @media (min-width: 810px) {
-    .ticker {
-      padding: 11px 0;
-    }
-
     .ticker-track > li {
       width: 400px;
-      height: 400px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
     }
 
     .ticker-track > li > :global(.project-card) {

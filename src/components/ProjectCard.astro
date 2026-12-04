@@ -2,12 +2,14 @@
 // The project card, used in two places: the Home carousel and the Projects
 // page. Change it here and both update.
 //
-// A glassmorphic panel: frosted, see-through glass (tinted in the project's
-// colour) with a bright edge and a soft sheen, holding the project image
-// and a paper label with the project name.
-// Framer component "Disk": its hover variant widens the label to the image's width.
+// A "case file" made of glass: a folder tab with the file number and year,
+// then a frosted, see-through panel (tinted in the project's colour) holding
+// a clipped photo, the project name, a short description, skills and an
+// "Open file" button. Hovering tilts the card, straightens the photo and
+// sweeps a reflection across the glass.
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import paperclip from '../assets/paperclip.svg';
 
 interface Props {
   title: string;
@@ -18,18 +20,40 @@ interface Props {
   /** Optional colour for the glass (Keystatic: Card colour), e.g. "#a82c2c".
       The card mixes it in at partial strength, so it stays see-through. */
   tint?: string | null;
+  /** A line or two about the project (cut off after two lines) */
+  text: string;
+  /** Skill tags; the first three are shown */
+  skills?: string[];
+  /** Position in the project list, shown on the folder tab as "No. 01" */
+  number: number;
+  year: number;
   /** -1 takes the card out of the Tab order (used for the carousel's repeated copies) */
   tabindex?: number;
 }
 
-const { title, href, image, alt = title, tint, tabindex } = Astro.props;
+const { title, href, image, alt = title, tint, text, skills = [], number, year, tabindex } = Astro.props;
 ---
 
 <a class="project-card" href={href} tabindex={tabindex} style={tint ? `--card-tint: ${tint}` : undefined}>
-  <div class="project-card-media">
-    <Image src={image} alt={alt} widths={[320, 640]} sizes="(min-width: 810px) 314px, 80vw" />
+  <span class="project-card-tab">No. {String(number).padStart(2, '0')} · {year}</span>
+
+  <div class="project-card-glass">
+    <div class="project-card-photo">
+      <img class="project-card-clip" src={paperclip.src} alt="" width="49" height="150" />
+      <div class="project-card-media">
+        <Image src={image} alt={alt} widths={[320, 640]} sizes="(min-width: 810px) 314px, 80vw" />
+      </div>
+    </div>
+
+    <h3 class="project-card-title">{title}</h3>
+    <p class="project-card-text">{text}</p>
+    {skills.length > 0 && (
+      <ul class="project-card-skills">
+        {skills.slice(0, 3).map((skill) => <li>{skill}</li>)}
+      </ul>
+    )}
+    <span class="project-card-open">Open file <span class="project-card-arrow" aria-hidden="true">→</span></span>
   </div>
-  <span class="project-card-label">{title}</span>
 </a>
 
 <script>
@@ -37,86 +61,133 @@ const { title, href, image, alt = title, tint, tabindex } = Astro.props;
 </script>
 
 <style>
-  /* ---------- Glass panel ---------- */
   .project-card {
-    position: relative;
-    isolation: isolate; /* keeps the sheen layer below the content */
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
     width: 100%;
     max-width: 367px;
-    aspect-ratio: 367 / 363; /* Framer "Disk" size */
-    padding: 26px;
-    border-radius: 16px;
-    /* Layers, top to bottom: a light diagonal wash (brighter top-left), then
-       the project's colour. Both are see-through, so the blurred page shows. */
-    /* The colour picked in Keystatic, mixed in at 40% strength: rich colour,
-       but still see-through. Raise 40% for stronger colour, lower it for
-       fainter. Like Framer, there's no milky white layer (that's what made
-       the colour look washed out): only a faint highlight in the top-left. */
-    --card-wash: color-mix(in srgb, var(--card-tint, rgb(255 255 255 / 0.2)) 40%, transparent);
-    background:
-      linear-gradient(145deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0) 45%),
-      linear-gradient(var(--card-wash), var(--card-wash));
-    /* Frosted glass: blur whatever is behind the card and deepen its colour */
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
-    backdrop-filter: blur(30px) saturate(180%);
-    /* Glass edge: brighter on the top and left, where light would hit */
-    border: 1px solid rgb(255 255 255 / 0.22);
-    border-top-color: rgb(255 255 255 / 0.45);
-    border-left-color: rgb(255 255 255 / 0.35);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.4),    /* thin highlight along the top */
-      inset 0 -12px 24px rgb(255 255 255 / 0.04), /* faint glow at the bottom */
-      0 12px 40px rgb(0 0 0 / 0.18);           /* soft shadow under the card */
-    color: var(--text-on-paper);
+    color: var(--color-white);
     text-decoration: none;
     /* Framer: 0.4s spring with a small bounce */
     transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
   }
 
-  /* Soft sheen across the top-left corner of the glass */
-  .project-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.1), transparent 55%);
-    pointer-events: none;
-  }
-
-  /* Framer "Disk with 3D Hover" (its "3D Hover" settings: scale 1.05,
-     perspective 500px, tilt up to 3°, effect "evade"). On hover the card
-     grows to 105% and tilts so the side under the cursor dips away.
-     scripts/card-tilt.ts sets --tilt-x/--tilt-y as the cursor moves. */
+  /* Framer "3D Hover": grow to 105% and tilt so the side under the cursor
+     dips away. scripts/card-tilt.ts sets --tilt-x/--tilt-y. */
   .project-card:hover,
   .project-card:focus-visible {
     transform: perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.05);
     text-decoration: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .project-card {
-      transition: none;
-    }
-    .project-card:hover,
-    .project-card:focus-visible {
-      transform: none;
-    }
+  /* ---------- Glass: shared by the tab and the panel ---------- */
+  .project-card-tab,
+  .project-card-glass {
+    /* The colour picked in Keystatic at 40% strength, so it stays see-through.
+       No milky or dark layer on top: that is what hides the glass. */
+    --card-wash: color-mix(in srgb, var(--card-tint, rgb(255 255 255 / 0.2)) 40%, transparent);
+    background:
+      linear-gradient(145deg, rgb(255 255 255 / 0.18) 0%, rgb(255 255 255 / 0.02) 42%, rgb(255 255 255 / 0.08) 100%),
+      linear-gradient(var(--card-wash), var(--card-wash));
+    /* Frosted glass: blur whatever is behind and deepen its colour */
+    -webkit-backdrop-filter: blur(24px) saturate(190%);
+    backdrop-filter: blur(24px) saturate(190%);
+    /* Glass edge: brightest on the top and left, where light would hit */
+    border: 1px solid rgb(255 255 255 / 0.26);
+    border-top-color: rgb(255 255 255 / 0.6);
+    border-left-color: rgb(255 255 255 / 0.45);
   }
 
-  /* ---------- Image ---------- */
+  /* ---------- Folder tab ---------- */
+  .project-card-tab {
+    align-self: flex-start;
+    margin-left: 22px;
+    padding: 7px 18px 5px;
+    border-bottom: 0;
+    border-radius: 12px 12px 0 0;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+    font-family: var(--font-note-small);
+    font-size: 13px;
+    letter-spacing: 0;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+  }
+
+  /* ---------- Panel ---------- */
+  .project-card-glass {
+    position: relative;
+    isolation: isolate; /* keeps the reflection layer below the content */
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px 20px 18px;
+    border-radius: 18px;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.45),       /* thin highlight along the top */
+      inset 0 0 28px rgb(255 255 255 / 0.09),      /* light caught inside the glass */
+      0 12px 40px rgb(0 0 0 / 0.18);               /* soft shadow under the card */
+    transition: box-shadow 0.3s, border-color 0.3s;
+  }
+
+  /* Reflection: a soft diagonal band of light that sweeps across on hover */
+  .project-card-glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.22) 50%, transparent 62%) 120% 0 / 260% 100% no-repeat,
+      radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.16), transparent 55%);
+    pointer-events: none;
+    transition: background-position 0.7s var(--ease-standard);
+  }
+
+  .project-card:hover .project-card-glass::before,
+  .project-card:focus-visible .project-card-glass::before {
+    background-position: -20% 0, 0 0;
+  }
+
+  .project-card:hover .project-card-glass,
+  .project-card:focus-visible .project-card-glass {
+    border-color: rgb(255 255 255 / 0.55);
+    border-top-color: rgb(255 255 255 / 0.85);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.65),
+      inset 0 0 36px rgb(255 255 255 / 0.16),
+      0 20px 50px rgb(0 0 0 / 0.26);
+  }
+
+  /* ---------- Clipped photo ---------- */
+  .project-card-photo {
+    position: relative;
+    margin: 0 4px 8px;
+    padding: 6px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+    rotate: -2deg;
+    transition: rotate 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+
+  .project-card:hover .project-card-photo,
+  .project-card:focus-visible .project-card-photo {
+    rotate: 0deg;
+  }
+
+  .project-card-clip {
+    position: absolute;
+    top: -20px;
+    left: 18px;
+    z-index: 1;
+    width: 22px;
+    height: 68px;
+  }
+
   .project-card-media {
-    width: 100%;
-    aspect-ratio: 314 / 242;
-    border-radius: 10px;
+    aspect-ratio: 314 / 220;
     overflow: hidden;
-    background: var(--color-white-20);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25), 0 6px 18px rgb(0 0 0 / 0.15);
+    background: var(--color-white);
   }
 
   .project-card-media :global(img) {
@@ -125,49 +196,90 @@ const { title, href, image, alt = title, tint, tabindex } = Astro.props;
     object-fit: cover;
   }
 
-  /* ---------- Name label ----------
-     Paper sticker (Framer "Hand Written Medium", 32px).
-     Framer hover: the label widens from its text to the image's full width
-     (spring, 0.4s, bounce 0.2). `interpolate-size` lets the browser animate
-     between "fit the text" and "100%"; browsers without it just switch. */
-  .project-card {
-    interpolate-size: allow-keywords;
+  /* ---------- Text ---------- */
+  .project-card-title,
+  .project-card-text {
+    margin: 0;
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.45); /* readable over bright clouds */
   }
 
-  .project-card-label {
-    width: fit-content;
-    box-sizing: border-box;
-    text-align: center;
-    white-space: nowrap; /* the text never wraps, even mid-animation */
-    /* Shrinking back: smooth, no overshoot (an overshoot would squeeze the
-       box narrower than its text for a moment) */
-    transition: width 0.35s var(--ease-standard);
-    padding: 0 10px;
-    background: linear-gradient(180deg, rgb(255 252 247 / 0.64) 0%, rgb(224 238 255) 100%);
-    border-radius: 5px;
-    font-family: var(--font-note);
+  .project-card-title {
+    color: var(--color-white);
     font-size: 24px;
-    line-height: 1.4;
-    letter-spacing: -0.02em;
-    color: var(--text-on-paper);
   }
 
-  /* Growing: Framer's springy feel (a small overshoot past the image width) */
-  .project-card:hover .project-card-label,
-  .project-card:focus-visible .project-card-label {
-    width: 100%;
-    transition: width 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
+  .project-card-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    color: rgb(255 255 255 / 0.94);
+    font-size: 15px;
+  }
+
+  .project-card-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project-card-skills li {
+    padding: 3px 10px;
+    border: 1px solid rgb(255 255 255 / 0.38);
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.12);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+    font-size: 12px;
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+  }
+
+  /* ---------- "Open file" button: a slip of frosted paper ---------- */
+  .project-card-open {
+    align-self: flex-end;
+    margin-top: auto; /* keeps the button at the bottom when cards share a height */
+    padding: 6px 16px;
+    border: 1px solid rgb(255 255 255 / 0.9);
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgb(255 252 247 / 0.78), rgb(224 238 255 / 0.9));
+    box-shadow: 0 6px 16px rgb(0 0 0 / 0.18);
+    color: var(--text-on-paper);
+    font-family: var(--font-note);
+    font-size: 18px;
+    rotate: -1deg;
+    transition: rotate 0.3s var(--ease-standard);
+  }
+
+  .project-card:hover .project-card-open,
+  .project-card:focus-visible .project-card-open {
+    rotate: 0deg;
+  }
+
+  .project-card-arrow {
+    display: inline-block;
+    transition: translate 0.25s var(--ease-standard);
+  }
+
+  .project-card:hover .project-card-arrow,
+  .project-card:focus-visible .project-card-arrow {
+    translate: 5px 0;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .project-card-label {
+    .project-card,
+    .project-card-glass,
+    .project-card-glass::before,
+    .project-card-photo,
+    .project-card-open,
+    .project-card-arrow {
       transition: none;
     }
-  }
-
-  @media (min-width: 810px) {
-    .project-card-label {
-      font-size: var(--h3-size);
+    .project-card:hover,
+    .project-card:focus-visible {
+      transform: none;
     }
   }
 </style>

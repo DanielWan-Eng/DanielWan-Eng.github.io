@@ -9,18 +9,10 @@ import ProjectsTicker from '../components/home/ProjectsTicker.astro';
 import AboutSection from '../components/home/AboutSection.astro';
 import FaqSection from '../components/home/FaqSection.astro';
 import background from '../assets/home/home-background.png';
-import { getProjects } from '../lib/content';
+import { getProjectCards } from '../lib/content';
 
 // Projects marked "Featured" in Keystatic appear in the scrolling row
-const projects = (await getProjects())
-  .filter((p) => p.data.featured)
-  .map((p) => ({
-    title: p.data.shortTitle,
-    href: `/projects/${p.id}`,
-    image: p.data.coverImage,
-    alt: p.data.coverAlt,
-    tint: p.data.tint,
-  }));
+const projects = (await getProjectCards()).filter((p) => p.featured);
 ---
 
 <BaseLayout>

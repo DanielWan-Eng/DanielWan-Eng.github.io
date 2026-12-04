@@ -17,6 +17,7 @@ const projects = defineCollection({
     z.object({
       title: z.string(),
       shortTitle: z.string(),
+      cardText: optionalText,
       date: z.coerce.date(),
       summary: z.string(),
       place: optionalText,

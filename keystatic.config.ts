@@ -41,6 +41,10 @@ export default config({
           description: 'Label on the project cards, e.g. "SCARA 5-DOF"',
           validation: { isRequired: true },
         }),
+        cardText: fields.text({
+          label: 'Card description (optional)',
+          description: 'One short line on the project cards. Leave empty to use the start of the summary.',
+        }),
         date: fields.date({
           label: 'Date',
           description: 'Used for sorting (newest first) and the "Year" shown on the page',

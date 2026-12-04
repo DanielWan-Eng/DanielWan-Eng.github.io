@@ -5,10 +5,10 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import { getProjects } from '../../lib/content';
+import { getProjectCards } from '../../lib/content';
 
 // One card per file in src/content/projects/ (edit them at /keystatic)
-const projects = await getProjects();
+const projects = await getProjectCards();
 // Background from Framer: Vancouver street view toward the North Shore mountains
 // (resized from Framer's 4911×6000 PNG to a 2000px JPEG)
 import background from '../../assets/projects-background.jpg';
@@ -36,7 +36,7 @@ import background from '../../assets/projects-background.jpg';
       <ul class="projects-list slide-in-up">
         {projects.map((p) => (
           <li>
-            <ProjectCard title={p.data.shortTitle} href={`/projects/${p.id}`} image={p.data.coverImage} alt={p.data.coverAlt} tint={p.data.tint} />
+            <ProjectCard {...p} />
           </li>
         ))}
       </ul>
@@ -141,16 +141,14 @@ import background from '../../assets/projects-background.jpg';
       flex: 1;
       max-width: 800px;
       align-items: flex-end;
-      gap: 24px;
+      gap: 48px;
     }
 
-    /* Framer: each 367×363 card sits centred in a 400×400 box */
+    /* Framer: each 367px card sits centred in a 400px box */
     .projects-list > li {
       max-width: none;
       width: 400px;
-      height: 400px;
       display: flex;
-      align-items: center;
       justify-content: center;
     }
 
