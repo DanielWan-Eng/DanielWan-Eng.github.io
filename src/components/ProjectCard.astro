@@ -60,11 +60,14 @@ const { title, href, image, alt = title, tint, skills = [], year, tabindex } = A
     border-radius: 6px;
     color: var(--color-white);
     text-decoration: none;
-    /* Frosted glass, copied from the Framer card: the colour picked in
-       Keystatic at 24% over a 37px blur, so the page behind shows through
-       as soft colour, plus a faint white line along the top edge for gloss.
-       (Nothing darker underneath: that greyed the colour out.) */
+    /* Frosted glass, based on the Framer card: the colour picked in
+       Keystatic at 24% over a 37px blur, so the page behind shows through,
+       plus a faint white line along the top edge for gloss. The colour is
+       pushed 60% more saturated (oklch chroma x1.6) so the red and orange
+       still come through over the blue sky. Browsers without relative
+       colours fall back to the plain colour. */
     background: color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent);
+    background: oklch(from var(--card-tint, #a82c2c) l calc(c * 1.6) h / 0.24);
     -webkit-backdrop-filter: blur(37px);
     backdrop-filter: blur(37px);
     box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 10px 30px rgb(0 0 0 / 0.1);
@@ -101,7 +104,7 @@ const { title, href, image, alt = title, tint, skills = [], year, tabindex } = A
     flex-direction: column;
     padding: 12px 14px 12px;
     /* soft shadow behind all the white text, for bright backgrounds */
-    text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 1px 10px rgb(0 0 0 / 0.3);
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.45), 0 1px 12px rgb(0 0 0 / 0.4);
   }
 
   /* The name: the main text, in the heading serif */
