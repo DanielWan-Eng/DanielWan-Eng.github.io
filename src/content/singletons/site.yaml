@@ -5,12 +5,12 @@ description: >-
   focused on mechanical design, rapid prototyping and systems integration.
 email: dwa140@sfu.ca
 nav:
+  - label: Home
+    href: /
   - label: Projects
     href: /projects
   - label: Experiences
     href: /experiences
-  - label: About
-    href: /about
 socials:
   - label: Insta
     url: '#'

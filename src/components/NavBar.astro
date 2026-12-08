@@ -76,10 +76,11 @@ const site = await getSite();
     transition: opacity 0.25s var(--ease-standard);
   }
 
-  /* The dark logo turns light grey as the bar darkens */
+  /* The logo is pure white in every state (at the top and once scrolled),
+     like the DW logos in the footer: brightness(0) makes the PNG black,
+     invert(1) then makes it white. */
   .brand-logo {
-    filter: invert(var(--nav-dark, 0));
-    transition: filter 0.25s var(--ease-standard);
+    filter: brightness(0) invert(1);
   }
 
   /* Pointing at the bar (or tabbing into it) darkens it fully, even at
@@ -87,11 +88,6 @@ const site = await getSite();
   .navbar:hover::before,
   .navbar:has(:focus-visible)::before {
     opacity: 1;
-  }
-
-  .navbar:hover .brand-logo,
-  .navbar:has(:focus-visible) .brand-logo {
-    filter: invert(1);
   }
 
   .navbar-inner {
@@ -113,14 +109,13 @@ const site = await getSite();
     text-decoration: none;
   }
 
-  /* Framer: Logo instance, 71x38 at 54% opacity. The PNG has empty space
+  /* Framer: Logo instance, 71x38 (full opacity here so it reads pure white). The PNG has empty space
      above and below the letters, so object-fit: cover crops it like Framer does. */
   .brand-logo {
     display: none; /* shown from tablet up */
     width: 71px;
     height: 38px;
     object-fit: cover;
-    opacity: 0.54;
   }
 
   .brand-name {

@@ -1,13 +1,13 @@
 ---
 // Home page. Framer page "Home" (/).
-// Sections: Hero → Projects ticker → About → FAQ, over one tall
+// Sections: Hero → Projects ticker → About → Photo collage, over one tall
 // sky/mountain/forest background image. Footer comes from BaseLayout.
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Hero from '../components/home/Hero.astro';
 import ProjectsTicker from '../components/home/ProjectsTicker.astro';
 import AboutSection from '../components/home/AboutSection.astro';
-import FaqSection from '../components/home/FaqSection.astro';
+import PhotoCollage from '../components/home/PhotoCollage.astro';
 import background from '../assets/home/home-background.png';
 import { getProjectCards } from '../lib/content';
 
@@ -32,7 +32,7 @@ const projects = (await getProjectCards()).filter((p) => p.featured);
       <Hero />
       <ProjectsTicker projects={projects} />
       <AboutSection />
-      <FaqSection />
+      <PhotoCollage />
     </div>
   </div>
 </BaseLayout>
@@ -59,7 +59,7 @@ const projects = (await getProjectCards()).filter((p) => p.featured);
     z-index: 1;
     max-width: var(--width-page-max);
     margin: 0 auto;
-    /* No bottom padding: the FAQ contact card runs straight into the footer, as in Framer */
+    /* No bottom padding: the photo collage sets its own space above the footer */
     padding: var(--space-12) var(--space-5) 0;
   }
 

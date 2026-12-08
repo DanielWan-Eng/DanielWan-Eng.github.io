@@ -56,7 +56,11 @@ const duration = `${(set.length * CARD_STEP) / 35}s`;
   .ticker {
     width: 100%;
     overflow: hidden;
-    padding: var(--space-5) 0; /* room for the cards to grow on hover */
+    /* Room for the cards to grow and for their coloured hover glow, which
+       spreads ~70px below a card; the negative margins cancel the extra
+       padding so the spacing around the row doesn't change. */
+    padding: 50px 0 90px;
+    margin: -30px 0 -70px;
     /* No fade mask on the edges (Framer has a faint one): a mask here would
        stop the cards' glass blur from seeing the page behind them. */
   }

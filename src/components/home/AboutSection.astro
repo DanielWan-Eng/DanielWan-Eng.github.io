@@ -12,12 +12,9 @@ import logoSfu from '../../assets/home/logo-sfu.png';
 interface Props {
   /** Show the "About Me" heading (the /about page has its own h1) */
   showTitle?: boolean;
-  /** Black skills text, for when it sits on the snowy mountain (Home). Turn
-      off where the background behind it is dark, so it stays readable. */
-  darkSkillsText?: boolean;
 }
 
-const { showTitle = true, darkSkillsText = true } = Astro.props;
+const { showTitle = true } = Astro.props;
 // Text and photos come from Keystatic: About
 const about = await getAbout();
 // The LinkedIn link under the photos comes from Site settings → Socials
@@ -25,12 +22,12 @@ const site = await getSite();
 const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' && s.url !== '#');
 ---
 
-<section class="about" id="about" aria-labelledby={showTitle ? 'about-title' : undefined} aria-label={showTitle ? undefined : 'About me'}>
+<section class:list={['about', { 'about--home': showTitle }]} id="about" aria-labelledby={showTitle ? 'about-title' : undefined} aria-label={showTitle ? undefined : 'About me'}>
   {showTitle && <h2 id="about-title">About Me</h2>}
 
   <div class="about-grid">
     <div class="about-col about-col--left">
-      <div class="about-text" data-reveal>
+      <div class="about-text about-text--left" data-reveal>
         <h3 class="about-label">Life / Hobbies</h3>
         {paragraphs(about.hobbies).map((p) => <p>{p}</p>)}
       </div>
@@ -45,7 +42,7 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
         <a class="about-linkedin" href={linkedin.url} target="_blank" rel="noopener noreferrer">
           <Image src={iconLinkedin} alt="" width={62} densities={[1, 2]} />
           <span class="about-linkedin-text">
-            <span class="about-linkedin-label">Find me on Linkedin</span>
+            <span class="about-linkedin-label">Find me on LinkedIn</span>
             <span class="about-linkedin-name">{site.name}</span>
           </span>
         </a>
@@ -61,7 +58,7 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
       <div class="about-graphic about-graphic--sfu">
         <Image src={logoSfu} alt="Simon Fraser University" width={203} densities={[1, 2]} />
       </div>
-      <div class:list={['about-text', { 'about-text--dark': darkSkillsText }]} data-reveal>
+      <div class="about-text about-text--right" data-reveal>
         <h3 class="about-label">Skills / Tools</h3>
         {paragraphs(about.skillsText).map((p) => <p>{p}</p>)}
       </div>
@@ -78,6 +75,11 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
     padding-top: var(--space-11);
   }
 
+  /* Home: extra space between the project cards and the "About Me" title */
+  .about--home {
+    padding-top: 170px;
+  }
+
   .about-grid {
     width: 100%;
     display: flex;
@@ -92,24 +94,60 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
     gap: var(--space-3);
   }
 
+  /* Each text is a small paper note taped to the page, so it reads over
+     any background. Kept smaller than the polaroid (430px) so the photo
+     stays the main thing. */
   .about-text {
-    max-width: var(--width-text);
-    color: var(--color-white);
+    position: relative;
+    width: 100%;
+    max-width: 330px;
+    margin-inline: auto;
+    padding: 22px 24px 20px;
+    background: linear-gradient(180deg, #f8f4eb, #ebe4d4);
+    box-shadow: 0 12px 26px rgb(0 0 0 / 0.22);
+    color: #2b2b2b;
+    font-size: 14px;
+    line-height: 1.45;
+    transform: rotate(-1.5deg);
   }
 
-  /* "Life / Hobbies", "Skills / Tools": small white labels in the body font */
+  .about-text--right {
+    transform: rotate(1.5deg);
+  }
+
+  .about-text p {
+    margin: 0 0 var(--space-3);
+  }
+
+  .about-text p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Strip of masking tape across the top */
+  .about-text::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    width: 80px;
+    height: 22px;
+    margin-left: -40px;
+    background: rgb(240 230 200 / 0.8);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.15);
+    transform: rotate(-3deg);
+  }
+
+  /* "Life / Hobbies", "Skills / Tools": small labels in the typewriter note font */
   .about-label {
-    margin: 0 0 var(--space-5);
-    font-family: var(--font-body);
-    font-size: var(--body-size);
-    font-weight: var(--body-weight);
-    line-height: var(--body-line-height);
-    letter-spacing: var(--body-letter-spacing);
-    color: var(--color-white);
+    margin: 0 0 var(--space-3);
+    font-family: var(--font-note-small);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: #2b2b2b;
   }
 
-  /* The skills text sits on the snowy mountain in Framer, so it's black there.
-     On phone it's over the sky, so it stays white until the desktop layout. */
   .about-graphic {
     display: none;
   }
@@ -159,7 +197,7 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
   }
 
   .about-linkedin-label {
-    color: rgb(61 61 61);
+    color: var(--color-white);
   }
 
   .about-linkedin-name {
@@ -201,13 +239,10 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
       align-items: flex-end;
     }
 
-    .about-text--dark,
-    .about-text--dark .about-label {
-      color: var(--color-black);
-    }
-
-    .about-text--dark .about-label {
-      color: var(--color-white);
+    /* Centred in their columns, so they sit closer to the photos (and
+       line up with the SolidWorks and SFU logos) */
+    .about-text {
+      margin-inline: auto;
     }
 
     .about-graphic {

@@ -24,10 +24,13 @@ const projects = defineCollection({
       role: optionalText,
       skills: z.array(z.string()).default([]),
       link: optionalText,
+      // Documents linked under the summary (Keystatic stores the file's public path)
+      files: z.array(z.object({ label: z.string(), file: optionalText })).default([]),
       coverImage: image(),
       coverAlt: z.string(),
       tint: optionalText,
       gallery: z.array(z.object({ image: image(), alt: z.string().default('') })).default([]),
+      inProgress: z.boolean().default(false),
       featured: z.boolean().default(true),
       order: z.number().nullish(),
     }),

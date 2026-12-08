@@ -23,16 +23,22 @@ interface Props {
   /** Skill tags; the first three are shown */
   skills?: string[];
   year: number;
+  /** Still being built: shows a small "In progress" note on the photo */
+  inProgress?: boolean;
   /** -1 takes the card out of the Tab order (used for the carousel's repeated copies) */
   tabindex?: number;
 }
 
-const { title, href, image, alt = title, tint, skills = [], year, tabindex } = Astro.props;
+const { title, href, image, alt = title, tint, skills = [], year, inProgress = false, tabindex } = Astro.props;
 ---
 
 <a class="project-card" href={href} tabindex={tabindex} style={tint ? `--card-tint: ${tint}` : undefined}>
   <div class="project-card-media">
-    <Image src={image} alt={alt} widths={[320, 640]} sizes="(min-width: 810px) 300px, 80vw" />
+    {inProgress && <span class="project-card-note">In progress</span>}
+    {/* Cards are up to ~370px wide. The smallest copy is 800px (over twice
+        that), so photos stay sharp on every screen, including retina ones;
+        quality 90 keeps the fine lines in CAD renders crisp. */}
+    <Image src={image} alt={alt} widths={[800, 1200]} sizes="(min-width: 810px) 370px, 80vw" quality={90} />
   </div>
 
   <div class="project-card-body">
@@ -60,17 +66,18 @@ const { title, href, image, alt = title, tint, skills = [], year, tabindex } = A
     border-radius: 6px;
     color: var(--color-white);
     text-decoration: none;
-    /* Frosted glass, based on the Framer card: the colour picked in
-       Keystatic at 24% over a 37px blur, so the page behind shows through,
-       plus a faint white line along the top edge for gloss. The colour is
-       pushed 60% more saturated (oklch chroma x1.6) so the red and orange
-       still come through over the blue sky. Browsers without relative
-       colours fall back to the plain colour. */
-    background: color-mix(in srgb, var(--card-tint, #a82c2c) 24%, transparent);
-    background: oklch(from var(--card-tint, #a82c2c) l calc(c * 1.6) h / 0.24);
+    /* Coloured glass: the colour picked in Keystatic as a light-to-dark
+       gradient at about 50% strength over a 37px blur, so the page behind
+       still shows through but the card reads as a clear, clickable colour.
+       oklch(from ...) lightens/darkens the colour and makes it ~1.6x more
+       saturated. Browsers without relative colours get the plain colour. */
+    background: color-mix(in srgb, var(--card-tint, #a82c2c) 50%, transparent);
+    background: linear-gradient(170deg,
+      oklch(from var(--card-tint, #a82c2c) calc(l + 0.06) calc(c * 1.7) h / 0.55),
+      oklch(from var(--card-tint, #a82c2c) calc(l - 0.08) calc(c * 1.5) h / 0.45));
     -webkit-backdrop-filter: blur(37px);
     backdrop-filter: blur(37px);
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 10px 30px rgb(0 0 0 / 0.1);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 12px 30px rgb(0 0 0 / 0.18);
     /* Framer: 0.4s spring with a small bounce */
     transition: transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1), box-shadow 0.4s;
   }
@@ -80,14 +87,36 @@ const { title, href, image, alt = title, tint, skills = [], year, tabindex } = A
   .project-card:hover,
   .project-card:focus-visible {
     transform: perspective(500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(1.04);
-    box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.1), 0 18px 40px rgb(0 0 0 / 0.2);
+    /* glow in the card's own colour */
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 18px 50px oklch(from var(--card-tint, #a82c2c) l calc(c * 1.6) h / 0.6);
     text-decoration: none;
   }
 
   /* ---------- Photo: edge to edge, most of the card ---------- */
   .project-card-media {
+    position: relative;
     aspect-ratio: 4 / 3.4;
+    /* overflow + min-height stop a tall (portrait) photo from stretching
+       the box past its aspect ratio */
+    overflow: hidden;
+    min-height: 0;
     background: var(--color-white);
+  }
+
+  /* "In progress": a small sticky note stuck on the photo's corner */
+  .project-card-note {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 1;
+    padding: 4px 10px 5px;
+    background: #f4e7a1;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.25);
+    color: #2b2b2b;
+    font-family: var(--font-note-small);
+    font-size: 12px;
+    line-height: 1.2;
+    transform: rotate(-4deg);
   }
 
   .project-card-media :global(img) {

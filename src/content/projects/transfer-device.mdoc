@@ -1,0 +1,95 @@
+---
+title: 'Transfer Device: J-Style Flighted Belt Conveyor'
+shortTitle: Transfer Device
+cardText: A flighted belt conveyor that lifts a 42 lb casting every 2 seconds.
+date: 2026-12-07
+summary: >-
+  Designing a J-style flighted belt conveyor that lifts 42 lb steel castings
+  from 24 in to 48 in, one every 2 seconds, inside a 60 in footprint. Sized
+  with hand calculations and checked with a SolidWorks motion study and FEA.
+place: MSE 320, Simon Fraser University
+files:
+  - label: Final presentation
+    file: /files/projects/transfer-device/files/0/file.pdf
+role: Team of five
+skills:
+  - SolidWorks
+  - FEA
+  - Machine Design
+  - Motion Study
+  - Drive Sizing
+  - Technical Drawings
+coverImage: /src/assets/projects/transfer-device/cover.png
+coverAlt: >-
+  CAD model of the J-style conveyor: a green flighted belt climbing a steel
+  frame, with the motor and gearbox at the top
+tint: "#1d6e40"
+gallery:
+  - image: /src/assets/projects/transfer-device/render.png
+    alt: Rendered view of the finished conveyor with castings on the belt
+  - image: /src/assets/projects/transfer-device/render-stage.png
+    alt: Rendered view of the conveyor under stage lighting
+  - image: /src/assets/projects/transfer-device/motion-study.webp
+    alt: Animation of the motion study, with castings carried up the incline by the belt flights
+  - image: /src/assets/projects/transfer-device/exploded.png
+    alt: Exploded CAD view of the conveyor showing the belt, shafts, drive and frame
+  - image: /src/assets/projects/transfer-device/frame.png
+    alt: CAD model of the steel frame, side rails and stainless slider bed, with the belt removed
+  - image: /src/assets/projects/transfer-device/belt.png
+    alt: The Habasit M5010 modular plastic belt with its flights, on the head and tail shafts
+  - image: /src/assets/projects/transfer-device/drive-shafts.png
+    alt: The motor, gearbox and head shaft on the drive post, with the tail shaft and take-ups
+  - image: /src/assets/projects/transfer-device/free-body.png
+    alt: >-
+      Free-body diagram of a casting on the 35 degree incline, with belt
+      tensions and head shaft torque
+  - image: /src/assets/projects/transfer-device/belt-path.png
+    alt: Side view of the J-shaped belt path with a casting held against a flight on the incline
+  - image: /src/assets/projects/transfer-device/drive.png
+    alt: >-
+      Labelled drive layout: half horsepower motor, 60:1 worm reducer, coupling,
+      pillow blocks and head shaft with sprockets
+  - image: /src/assets/projects/transfer-device/motion-plot.png
+    alt: >-
+      Motion study plots: each casting's height rising from 24 to 48 in two
+      seconds apart, and the belt speed ripple
+  - image: /src/assets/projects/transfer-device/flight-fea.png
+    alt: FEA of a belt flight bending under a jam load, coloured from blue (low) to red (high)
+  - image: /src/assets/projects/transfer-device/shaft-fea.png
+    alt: FEA stress plot of the head shaft at the coupling keyway
+  - image: /src/assets/projects/transfer-device/frame-fea.png
+    alt: FEA of the frame under a jam at the infeed end, showing the exaggerated deflection
+  - image: /src/assets/projects/transfer-device/shaft-drawing.png
+    alt: Engineering drawing of the head drive shaft in AISI 1045 steel, with top, front, side and isometric views
+featured: true
+order: 2
+---
+## Overview
+
+For MSE 320 (Machine Design), our team of five designed an automatic transfer device for a production line. Smooth steel castings, 6.75 in across and 10 in long, arrive at 24 in and have to be lifted to 48 in and handed to the next conveyor. The brief set four hard limits: one part every 2 seconds, a 60 in horizontal footprint, no tipping or rolling, and parts with nothing to grip.
+
+No prototype was built, so the design was checked with hand calculations, a SolidWorks motion study and FEA.
+
+## The key problem
+
+To fit the rise into 60 in, the incline had to be steep: 35°. An upright casting tips at 34°, so it can't simply ride up standing. Instead, each casting lies on its side and a flight on the belt pushes it up the incline.
+
+## From chains to a belt
+
+Our midterm concept used two roller chains carrying eight rigid L-shaped cradles. We moved away from it: it needed too many custom parts, the cradles swung past the shafts and ate into the 60 in limit, and its gearmotor was too small for the torque we calculated.
+
+The final design is a Habasit M5010 modular plastic belt with nine flights, running on a J-shaped path with a 14 in radius curve at the infeed. A flighted belt does the same job with parts you can buy, in less space. Of 38 line items, 17 are made in-house and 21 are bought off the shelf.
+
+## Drive sizing
+
+From the belt pull, we worked out speed, torque and power: a 1/2 HP motor and a 60:1 worm gearbox turn the head shaft at 26.25 rpm, moving the belt at 7 in/s. A variable frequency drive (VFD) sets the speed.
+
+## Checking it works
+
+The motion study confirmed one casting every 2.000 s with no collisions across a full belt revolution, and the machine measures 57 in long, leaving 2.95 in to spare.
+
+FEA on the four most loaded parts (flight, head shaft, L bracket and frame) showed every part with a safety factor of at least 3.4 in normal running, and the head shaft has infinite fatigue life. In a jam the motor pushes about 2.5 times harder, and the flight, the shaft keyway and the infeed cross-member fall short. The fix is a torque limit of about 110% on the VFD, with the flight left as the intended weak link: it is cheap and swaps out by pulling one hinge pin.
+
+## Deliverables
+
+A full SolidWorks assembly, a motion study, 37 component drawings, a static FEA report, a bill of materials and a final report and presentation.

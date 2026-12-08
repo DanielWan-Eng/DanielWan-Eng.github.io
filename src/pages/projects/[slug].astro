@@ -25,12 +25,15 @@ const site = await getSite();
 const { Content } = await render(entry);
 const hasBody = Boolean(entry.body?.trim());
 
+// Linked documents (Keystatic "Files"), shown under the summary
+const files = project.files.filter((f) => f.file);
+
 const facts = [
   { label: 'Place', value: project.place },
   { label: 'Role', value: project.role },
   { label: 'Skills Used', value: project.skills.join(', ') },
   // UTC, because dates are stored as midnight UTC (local time could show the previous year)
-  { label: 'Year', value: String(project.date.getUTCFullYear()) },
+  { label: 'Year', value: `${project.date.getUTCFullYear()}${project.inProgress ? ' – present' : ''}` },
 ].filter((f) => f.value);
 ---
 
@@ -39,15 +42,28 @@ const facts = [
     <div class="detail-layout">
       <header class="detail-info slide-in-left">
         <div class="detail-text">
+          {project.inProgress && <span class="detail-status">In progress</span>}
           <h1 class="detail-title">{project.title}</h1>
           <p>{project.summary}</p>
-          {hasBody && <div class="detail-body"><Content /></div>}
+          {files.length > 0 && (
+            <ul class="detail-files">
+              {files.map((f) => (
+                <li>
+                  <a href={f.file} target="_blank" rel="noopener">
+                    {f.label}
+                    {f.file!.toLowerCase().endsWith('.pdf') && <span class="detail-file-type">PDF</span>}
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {project.link && (
+            <a class="detail-link" href={project.link} target="_blank" rel="noopener noreferrer">View project ↗</a>
+          )}
         </div>
 
-        {project.link && (
-          <a class="detail-link" href={project.link} target="_blank" rel="noopener noreferrer">View project ↗</a>
-        )}
-
+        {/* Order on every project page: title, summary (+ links), facts, then the full write-up */}
         {facts.length > 0 && (
           <dl class="detail-facts">
             {facts.map((f) => (
@@ -58,6 +74,8 @@ const facts = [
             ))}
           </dl>
         )}
+
+        {hasBody && <div class="detail-body"><Content /></div>}
       </header>
 
       <div class="detail-gallery slide-in-up">
@@ -119,6 +137,72 @@ const facts = [
     font-size: var(--h2-size);
     line-height: var(--h2-line-height);
     letter-spacing: var(--h2-letter-spacing);
+  }
+
+  /* "In progress" sticky note above the title */
+  .detail-status {
+    align-self: flex-start;
+    margin-bottom: calc(-1 * var(--space-3));
+    padding: 5px 12px 6px;
+    background: #f4e7a1;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 0.2);
+    color: #2b2b2b;
+    font-family: var(--font-note-small);
+    font-size: 14px;
+    transform: rotate(-3deg);
+  }
+
+  /* Linked documents: small pills, like the "View project" button */
+  .detail-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .detail-files a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    border: var(--border-hairline);
+    color: var(--text-primary);
+    font-size: 14px;
+  }
+
+  .detail-files a:hover {
+    background: var(--color-white-20);
+    text-decoration: none;
+  }
+
+  .detail-file-type {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--color-white-20);
+    font-family: var(--font-note-small);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  /* Write-up headings ("Overview", "The key problem"...): smaller than the
+     page title so they read as section labels */
+  .detail-body :global(h2),
+  .detail-body :global(h3) {
+    margin: var(--space-6) 0 var(--space-2);
+    font-size: 26px;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  .detail-body :global(h3) {
+    font-size: 21px;
+  }
+
+  .detail-body > :global(:first-child) {
+    margin-top: 0;
   }
 
   /* The write-up: Markdoc renders plain HTML (paragraphs, lists, links, images) */

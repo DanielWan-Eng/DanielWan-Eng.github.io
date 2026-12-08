@@ -63,6 +63,23 @@ export default config({
           itemLabel: (props) => props.value,
         }),
         link: fields.url({ label: 'Link (optional)', description: 'Repo, demo or write-up. Shows a "View project" button.' }),
+        files: fields.array(
+          fields.object({
+            label: fields.text({ label: 'Label', description: 'e.g. "Final presentation"', validation: { isRequired: true } }),
+            // Uploaded files go to public/files/projects/ and are served as-is
+            file: fields.file({
+              label: 'File',
+              description: 'A PDF or any file people can open or download',
+              directory: 'public/files/projects',
+              publicPath: '/files/projects/',
+            }),
+          }),
+          {
+            label: 'Files (optional)',
+            description: 'Documents to open from the project page, e.g. a report or presentation. Shown as links under the summary.',
+            itemLabel: (props) => props.fields.label.value || 'File',
+          },
+        ),
         coverImage: image('Card image', 'src/assets/projects', 'Shown on the project cards', true),
         coverAlt: fields.text({ label: 'Card image description (alt text)', validation: { isRequired: true } }),
         tint: colorField({
@@ -76,6 +93,7 @@ export default config({
           }),
           { label: 'Gallery', description: 'Framed images on the project page, in order', itemLabel: (props) => props.fields.alt.value || 'Image' },
         ),
+        inProgress: fields.checkbox({ label: 'In progress', description: 'Still being built: shows an "In progress" note on the card and project page', defaultValue: false }),
         featured: fields.checkbox({ label: 'Featured', description: 'Show in the scrolling row on the Home page', defaultValue: true }),
         order: fields.integer({ label: 'Order (optional)', description: 'Lower numbers come first. Leave empty to sort by date.' }),
         body: fields.markdoc({

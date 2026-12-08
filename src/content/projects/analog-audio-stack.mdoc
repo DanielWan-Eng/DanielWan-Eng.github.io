@@ -1,0 +1,75 @@
+---
+title: 'Analog Audio Stack: Modular Recording Front End'
+shortTitle: Analog Audio Stack
+date: 2026-11-12
+summary: >-
+  A mono recording box built from analog circuits: a mic or guitar runs through
+  plug-in effect modules (EQ, delay and reverb), then into a computer over
+  USB-C, recording a processed and a clean copy of every take.
+place: Personal project
+skills:
+  - Analog Circuit Design
+  - PCB Design
+  - SolidWorks
+  - EasyEDA
+  - KiCad
+  - Power Electronics
+  - USB Audio
+  - 3D Printing
+coverImage: /src/assets/projects/analog-audio-stack/cover.png
+coverAlt: >-
+  SolidWorks model of the audio stack with a see-through enclosure, showing the
+  main board and the plug-in effect cards inside
+tint: "#2563c9"
+gallery:
+  - image: /src/assets/projects/analog-audio-stack/enclosure.png
+    alt: >-
+      SolidWorks model of the closed enclosure: input panel with gain knobs and
+      switches, the EQ and reverb faceplates and two blank slots
+  - image: /src/assets/projects/analog-audio-stack/see-through.png
+    alt: >-
+      The same assembly with a see-through enclosure, showing the main board
+      and the effect cards standing in their slots
+  - image: /src/assets/projects/analog-audio-stack/inside.png
+    alt: >-
+      The electronics without the enclosure: main board, panel controls, input
+      jacks and the EQ and reverb cards
+  - image: /src/assets/projects/analog-audio-stack/effect-cards.png
+    alt: Low view along the main board, with the EQ and reverb cards plugged into the module bus
+  - image: /src/assets/projects/analog-audio-stack/pcb-layout.png
+    alt: >-
+      EasyEDA layout of the main base board: power section top right, USB codec
+      in the middle, input stages bottom left and the module bus connectors on
+      the left
+  - image: /src/assets/projects/analog-audio-stack/signal-flow.png
+    alt: >-
+      Signal-flow diagram of the base board and four module slots, from the
+      inputs through the effects to the USB-C codec and the monitor mix
+inProgress: true
+featured: true
+order: 3
+---
+## Overview
+
+A recording front end for my desk: one AT2020 condenser mic or one guitar goes through up to four analog effect modules, then into the computer over USB-C, where it shows up in any DAW with no drivers.
+
+## Signal path
+
+The signal stays mono, since the mic, the guitar and every effect are mono. The codec's two channels are put to better use: the left channel records the processed signal and the right records a clean dry copy, so a take can be re-processed later. A monitor knob blends the live analog signal with playback from the computer, so there's no delay when listening while recording.
+
+## Effect modules
+
+Each effect lives on its own card that plugs into a keyed 16-pin bus on the base board, with its own bypass switch and LED:
+
+- **EQ:** 5-band active filter built on TL074 op-amps
+- **Delay:** PT2399 echo chip
+- **Reverb:** Belton spring-reverb brick
+- **Slot 4:** reserved for a future module
+
+## Inputs and power
+
+The mic preamp gives up to about 50 dB of low-noise gain, with a filtered +48 V phantom supply. The guitar input is a 1 MΩ buffer so pickups keep their highs. A 12 V adapter feeds ±12 V analog rails, a +5 V rail for the effect chips and the switchable +48 V. The switching supplies sit as far from the mic preamp as possible, inside a shielded 3D-printed enclosure.
+
+## Where it's at
+
+The spec and build plan are done, the schematics are drafted (power supply, USB codec, module bus and I/O), the main board is laid out in EasyEDA, and the whole box is modelled in SolidWorks with the boards, the EQ and reverb cards and the enclosure. Next is the base board, power first, then bringing up the modules one at a time: EQ, delay, then reverb.

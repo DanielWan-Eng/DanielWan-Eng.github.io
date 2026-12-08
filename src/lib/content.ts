@@ -32,6 +32,7 @@ export async function getProjects() {
 export async function getProjectCards() {
   return (await getProjects()).map((p, i) => ({
     featured: p.data.featured,
+    inProgress: p.data.inProgress,
     title: p.data.shortTitle,
     href: `/projects/${p.id}`,
     image: p.data.coverImage,
