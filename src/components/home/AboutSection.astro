@@ -28,7 +28,7 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
   <div class="about-grid">
     <div class="about-col about-col--left">
       <div class="about-text about-text--left" data-reveal>
-        <h3 class="about-label">Life / Hobbies</h3>
+        <h3 class="about-label">Hello!</h3>
         {paragraphs(about.hobbies).map((p) => <p>{p}</p>)}
       </div>
       <div class="about-graphic">
@@ -59,7 +59,7 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
         <Image src={logoSfu} alt="Simon Fraser University" width={203} densities={[1, 2]} />
       </div>
       <div class="about-text about-text--right" data-reveal>
-        <h3 class="about-label">Skills / Tools</h3>
+        <h3 class="about-label">Right now</h3>
         {paragraphs(about.skillsText).map((p) => <p>{p}</p>)}
       </div>
     </div>
@@ -137,7 +137,7 @@ const linkedin = site.socials.find((s) => s.label.toLowerCase() === 'linkedin' &
     transform: rotate(-3deg);
   }
 
-  /* "Life / Hobbies", "Skills / Tools": small labels in the typewriter note font */
+  /* "Hello!", "Right now": small labels in the typewriter note font */
   .about-label {
     margin: 0 0 var(--space-3);
     font-family: var(--font-note-small);
