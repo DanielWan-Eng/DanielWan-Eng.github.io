@@ -23,13 +23,15 @@ interface Props {
   /** Skill tags; the first three are shown */
   skills?: string[];
   year: number;
+  /** Date text on the card, e.g. "Mar 2026" (defaults to the year) */
+  when?: string;
   /** Still being built: shows a small "In progress" note on the photo */
   inProgress?: boolean;
   /** -1 takes the card out of the Tab order (used for the carousel's repeated copies) */
   tabindex?: number;
 }
 
-const { title, href, image, alt = title, tint, skills = [], year, inProgress = false, tabindex } = Astro.props;
+const { title, href, image, alt = title, tint, skills = [], year, when = String(year), inProgress = false, tabindex } = Astro.props;
 ---
 
 <a class="project-card" href={href} tabindex={tabindex} style={tint ? `--card-tint: ${tint}` : undefined}>
@@ -45,7 +47,7 @@ const { title, href, image, alt = title, tint, skills = [], year, inProgress = f
     <h3 class="project-card-title">{title}</h3>
     {skills.length > 0 && <p class="project-card-skills">{skills.slice(0, 3).join(' · ')}</p>}
     <span class="project-card-cta">
-      {year}
+      {when}
       <span class="project-card-line" aria-hidden="true"></span>
       <span class="project-card-arrow" aria-hidden="true">→</span>
     </span>

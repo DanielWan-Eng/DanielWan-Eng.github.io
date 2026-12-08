@@ -41,8 +41,26 @@ export async function getProjectCards() {
     text: p.data.cardText ?? p.data.summary,
     skills: p.data.skills,
     number: i + 1,
+    date: p.data.date,
+    when: projectDate(p.data),
     year: p.data.date.getUTCFullYear(), // UTC: dates are stored as midnight UTC
   }));
+}
+
+/**
+ * A project's date as shown on cards and project pages: "Mar 2026", or just
+ * "2026" when Show month is off. withPresent adds " – present" for projects
+ * still in progress (used on the project page). UTC, because dates are stored
+ * as midnight UTC (local time could show the previous month).
+ */
+export function projectDate(
+  data: { date: Date; showMonth: boolean; inProgress: boolean },
+  withPresent = false,
+) {
+  const year = data.date.getUTCFullYear();
+  const month = data.date.toLocaleString('en', { month: 'short', timeZone: 'UTC' });
+  const start = data.showMonth ? `${month} ${year}` : `${year}`;
+  return withPresent && data.inProgress ? `${start} – present` : start;
 }
 
 /**

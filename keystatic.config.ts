@@ -47,8 +47,13 @@ export default config({
         }),
         date: fields.date({
           label: 'Date',
-          description: 'Used for sorting (newest first) and the "Year" shown on the page',
+          description: 'Used for sorting (newest first) and the date shown on the card and page',
           validation: { isRequired: true },
+        }),
+        showMonth: fields.checkbox({
+          label: 'Show month',
+          description: 'Show the month before the year, e.g. "Mar 2026". Untick to show only the year.',
+          defaultValue: true,
         }),
         summary: fields.text({
           label: 'Summary',

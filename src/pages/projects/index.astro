@@ -1,17 +1,36 @@
 ---
-// Projects list. Framer page "Blog" (/work).
-// Desktop: title and intro stay pinned on the left while the project cards
-// scroll by on the right. Phone: one column.
+// Projects list. Framer page "Blog" (/work), reworked to scale to many
+// projects: title and intro on top, then every project as a card in a grid
+// (3 across on desktop, 2 on tablet, 1 on phones). A small "Sort" menu on the
+// right of the "Featured" row switches between:
+//   - Recommended: the Keystatic "order" field (then newest), as everywhere else
+//   - Most recent: newest date first
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { getProjectCards } from '../../lib/content';
 
-// One card per file in src/content/projects/ (edit them at /keystatic)
+// One card per file in src/content/projects/ (edit them at /keystatic),
+// already in Recommended order
 const projects = await getProjectCards();
+// Each card's position in each order, so the browser can re-sort without
+// knowing anything else about the projects
+// "Most recent": projects still in progress run up to today, so they come
+// first; the rest go newest date first.
+const recentRank = new Map(
+  [...projects]
+    .sort((a, b) => Number(b.inProgress) - Number(a.inProgress) || b.date.getTime() - a.date.getTime())
+    .map((p, i) => [p.href, i]),
+);
+
 // Background from Framer: Vancouver street view toward the North Shore mountains
 // (resized from Framer's 4911×6000 PNG to a 2000px JPEG)
 import background from '../../assets/projects-background.jpg';
+
+const sorts = [
+  { id: 'recommended', label: 'Recommended', heading: 'Featured' },
+  { id: 'recent', label: 'Most recent', heading: 'Most recent' },
+];
 ---
 
 <BaseLayout title="Projects" description="Engineering projects by Daniel Wan: robotics, mechanical design and prototyping.">
@@ -24,18 +43,44 @@ import background from '../../assets/projects-background.jpg';
       sizes="(min-width: 1200px) 100vw, 200vw"
       loading="eager"
     />
+    <!-- Darkens the photo toward the busy city at the bottom, so cards stay readable -->
+    <div class="projects-scrim" aria-hidden="true"></div>
 
     <div class="projects-layout">
       <header class="projects-intro slide-in-left">
         <h1>Projects</h1>
-        <p>
-          A collection of projects I’ve <strong>designed</strong> and <strong>developed</strong>, combining creativity, functionality, and seamless user experience. Each project is crafted with attention to detail and a focus on delivering real impact.
-        </p>
+        <p>A collection of projects I’ve <strong>designed</strong> and <strong>developed</strong>.</p>
       </header>
 
-      <ul class="projects-list slide-in-up">
-        {projects.map((p) => (
-          <li>
+      <div class="projects-bar">
+        <h2 class="projects-heading" id="projects-heading">{sorts[0].heading}</h2>
+
+        <!-- Sort menu: a button that drops down a short list of options -->
+        <div class="sort" data-sort-menu>
+          <button class="sort-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="sort-options">
+            Sort: <span class="sort-current">{sorts[0].label}</span>
+            <span class="sort-chevron" aria-hidden="true">▾</span>
+          </button>
+          <ul class="sort-options" id="sort-options" role="menu" hidden>
+            {sorts.map((s, i) => (
+              <li role="none">
+                <button
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={i === 0 ? 'true' : 'false'}
+                  data-sort={s.id}
+                  data-label={s.label}
+                  data-heading={s.heading}
+                >{s.label}</button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <ul class="projects-grid slide-in-up" aria-labelledby="projects-heading">
+        {projects.map((p, i) => (
+          <li data-recommended={i} data-recent={recentRank.get(p.href)}>
             <ProjectCard {...p} />
           </li>
         ))}
@@ -44,10 +89,59 @@ import background from '../../assets/projects-background.jpg';
   </div>
 </BaseLayout>
 
+<script>
+  // Sort menu: open/close, pick an option, re-order the cards
+  document.querySelectorAll<HTMLElement>('[data-sort-menu]').forEach((menu) => {
+    const button = menu.querySelector<HTMLButtonElement>('.sort-button')!;
+    const list = menu.querySelector<HTMLElement>('.sort-options')!;
+    const options = [...list.querySelectorAll<HTMLButtonElement>('[data-sort]')];
+    const grid = document.querySelector<HTMLElement>('.projects-grid')!;
+    const heading = document.querySelector<HTMLElement>('.projects-heading')!;
+
+    const setOpen = (open: boolean) => {
+      list.hidden = !open;
+      button.setAttribute('aria-expanded', String(open));
+      if (open) options.find((o) => o.getAttribute('aria-checked') === 'true')?.focus();
+    };
+
+    button.addEventListener('click', () => setOpen(list.hidden));
+
+    options.forEach((option) => {
+      option.addEventListener('click', () => {
+        const key = option.dataset.sort!; // "recommended" or "recent"
+        options.forEach((o) => o.setAttribute('aria-checked', String(o === option)));
+        menu.querySelector('.sort-current')!.textContent = option.dataset.label!;
+        heading.textContent = option.dataset.heading!;
+        [...grid.children]
+          .sort((a, b) => Number((a as HTMLElement).dataset[key]) - Number((b as HTMLElement).dataset[key]))
+          .forEach((card) => grid.append(card));
+        setOpen(false);
+        button.focus();
+      });
+    });
+
+    // Close on Escape or a click anywhere else; arrow keys move between options
+    menu.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !list.hidden) {
+        setOpen(false);
+        button.focus();
+      }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !list.hidden) {
+        e.preventDefault();
+        const i = options.indexOf(document.activeElement as HTMLButtonElement);
+        const next = (i + (e.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length;
+        options[next].focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target as Node)) setOpen(false);
+    });
+  });
+</script>
+
 <style>
   .projects-page {
     position: relative;
-    /* clip (not hidden) so the sticky intro still works */
     overflow: clip;
     background: var(--surface-page);
   }
@@ -69,15 +163,22 @@ import background from '../../assets/projects-background.jpg';
     object-position: center top;
   }
 
+  /* Gradually darker toward the bottom of the page */
+  .projects-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 0, transparent 45%, rgb(8 12 20 / 0.5) 85%, rgb(8 12 20 / 0.65));
+    pointer-events: none;
+  }
+
   .projects-layout {
     position: relative;
     z-index: 1;
-    max-width: var(--width-page-max);
+    max-width: 1400px;
     margin: 0 auto;
     padding: 110px var(--space-5) var(--space-12);
     display: flex;
     flex-direction: column;
-    gap: var(--space-9);
   }
 
   .projects-intro {
@@ -85,12 +186,12 @@ import background from '../../assets/projects-background.jpg';
     flex-direction: column;
     gap: var(--space-5);
     max-width: var(--width-text);
-    /* The intro stays pinned while the page scrolls down to the busy city
-       photo; a soft dark halo keeps the white text readable over it */
+    /* soft dark halo keeps the white text readable over the photo */
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.7), 0 0 14px rgb(0 0 0 / 0.55), 0 2px 30px rgb(0 0 0 / 0.45);
   }
 
   .projects-intro p {
+    margin: 0;
     color: rgb(255 255 255 / 0.92);
   }
 
@@ -99,28 +200,141 @@ import background from '../../assets/projects-background.jpg';
     font-weight: var(--body-weight);
   }
 
-  .projects-list {
+  /* ---------- "Featured" row: heading left, sort menu right ---------- */
+  .projects-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin: var(--space-10) 0 var(--space-7);
+  }
+
+  .projects-heading {
+    margin: 0;
+    font-size: 40px;
+    text-shadow: 0 2px 20px rgb(0 0 0 / 0.4);
+  }
+
+  .sort {
+    position: relative;
+  }
+
+  /* Glass pill, like the cards */
+  .sort-button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.12);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: rgb(255 255 255 / 0.8);
+    font: 13px var(--font-body);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .sort-button:hover,
+  .sort-button[aria-expanded='true'] {
+    background: rgb(255 255 255 / 0.22);
+  }
+
+  .sort-current {
+    color: var(--color-white);
+  }
+
+  .sort-chevron {
+    font-size: 11px;
+    transition: rotate 0.2s;
+  }
+
+  .sort-button[aria-expanded='true'] .sort-chevron {
+    rotate: 180deg;
+  }
+
+  .sort-options {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 5;
+    min-width: 170px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 12px;
+    background: rgb(20 26 38 / 0.7);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.3);
+  }
+
+  .sort-options button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--color-white);
+    font: 14px var(--font-body);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .sort-options button:hover,
+  .sort-options button:focus-visible {
+    background: rgb(255 255 255 / 0.14);
+    outline: none;
+  }
+
+  /* tick next to the chosen option */
+  .sort-options button[aria-checked='true']::after {
+    content: '✓';
+    font-size: 12px;
+  }
+
+  /* ---------- Card grid ---------- */
+  .projects-grid {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-11);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-9) var(--space-7);
+    justify-items: center;
   }
 
-  .projects-list > li {
+  .projects-grid > li {
     width: 100%;
-    max-width: 300px;
+    max-width: 367px;
+    display: flex;
+    justify-content: center;
   }
 
-  /* Desktop: intro pinned on the left, cards on the right */
+  .projects-grid > li > :global(.project-card) {
+    max-width: none;
+  }
+
+  @media (min-width: 810px) {
+    .projects-layout {
+      padding: var(--space-12) var(--space-8);
+    }
+    .projects-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
   @media (min-width: 1200px) {
     /* At least as tall as the photo at full width, so the whole image shows,
-       from the dark sky down to street level. More projects can make the
-       page taller; the photo then crops at the sides. */
+       from the dark sky down to street level. More projects make the page
+       taller; the photo then crops at the sides. */
     .projects-page {
-      aspect-ratio: 2000 / 2443;
+      min-height: calc(100vw * 2443 / 2000);
     }
 
     .projects-bg {
@@ -130,58 +344,8 @@ import background from '../../assets/projects-background.jpg';
       margin: 0;
     }
 
-    .projects-layout {
-      flex-direction: row;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--space-8);
-      padding: var(--space-12) var(--space-8);
-    }
-
-    .projects-intro {
-      flex: 1;
-      position: sticky;
-      top: var(--space-12);
-    }
-
-    .projects-list {
-      flex: 1;
-      max-width: 800px;
-      align-items: flex-end;
-      gap: 61px;          /* Framer: 61px between cards */
-      padding-top: 20px;  /* Framer: first card starts 140px from the top */
-    }
-
-    /* Framer size on desktop: each 367px card centred in a 400px box
-       (the Home carousel keeps the smaller 300px card) */
-    .projects-list > li {
-      max-width: none;
-      width: 400px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .projects-list > li > :global(.project-card) {
-      width: 367px;
-      max-width: none;
-    }
-
-    /* A slightly wider photo so the card is Framer's 363px tall */
-    .projects-list :global(.project-card-media) {
-      aspect-ratio: 367 / 262;
-    }
-  }
-
-  /* Wide screens (Framer's "big" layout, 1920px and up): more room around
-     the edges, so the intro sits further in from the left and the cards
-     further in from the right */
-  @media (min-width: 1920px) {
-    .projects-layout {
-      padding: 150px 120px 120px;
-    }
-
-    .projects-list {
-      padding-right: 60px;
+    .projects-grid {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 </style>

@@ -7,7 +7,7 @@ import type { GetStaticPaths } from 'astro';
 import { Image } from 'astro:assets';
 import { render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getProjects, getSite } from '../../lib/content';
+import { getProjects, getSite, projectDate } from '../../lib/content';
 import paperclip from '../../assets/paperclip.svg';
 
 // Astro builds one static page per file in src/content/projects/.
@@ -32,8 +32,7 @@ const facts = [
   { label: 'Place', value: project.place },
   { label: 'Role', value: project.role },
   { label: 'Skills Used', value: project.skills.join(', ') },
-  // UTC, because dates are stored as midnight UTC (local time could show the previous year)
-  { label: 'Year', value: `${project.date.getUTCFullYear()}${project.inProgress ? ' – present' : ''}` },
+  { label: 'Year', value: projectDate(project, true) },
 ].filter((f) => f.value);
 ---
 
